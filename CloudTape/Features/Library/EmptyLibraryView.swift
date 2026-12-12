@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct EmptyLibraryView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let state: LibraryState
     let chooseFolder: () -> Void
     let trySampleAudio: (() -> Void)?
@@ -12,12 +13,20 @@ struct EmptyLibraryView: View {
             Text(description)
         } actions: {
             if showsFolderButton {
-                Button("フォルダを選ぶ", action: chooseFolder)
-                    .buttonStyle(.borderedProminent)
+                Button(action: chooseFolder) {
+                    Label(String(localized: "Choose Folder"), systemImage: "folder")
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
 
                 if let trySampleAudio {
-                    Button("サンプル音源を試す", action: trySampleAudio)
-                        .buttonStyle(.bordered)
+                    Button(action: trySampleAudio) {
+                        Text(String(localized: "Try Sample Audio"))
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Color.accentColor)
                 }
             }
         }
@@ -27,30 +36,33 @@ struct EmptyLibraryView: View {
     private var title: String {
         switch state {
         case .scanning:
-            return "ライブラリを確認中"
+            return String(localized: "Checking Your Library")
         case .emptyFolder:
-            return "音楽が見つかりません"
+            return String(localized: "No Music Found")
         case .syncing:
-            return "iCloudから同期中"
+            return String(localized: "Syncing from iCloud")
         case .error:
-            return "フォルダを開けません"
+            return String(localized: "Can’t Open Folder")
         case .noFolder, .ready:
-            return "音楽フォルダを選択"
+            return String(localized: "One Tap to Shuffle")
         }
     }
 
     private var description: String {
         switch state {
         case .scanning:
-            return "選択したフォルダの音楽ファイルを読み込んでいます。"
+            return String(localized: "Reading the audio files in your folder.")
         case .emptyFolder:
-            return "対応している音声ファイルがありません。別のフォルダを選んでください。"
+            return String(localized: "Choose a folder with music files such as MP3 or M4A.")
         case .syncing(let count):
-            return "\(count)曲をiCloud Driveからダウンロードしています。完了すると再生できます。"
+            return String(localized: "Downloading from iCloud Drive (\(count)). Play your music when the download finishes.")
         case .error(let message):
             return message
         case .noFolder, .ready:
-            return "iCloud DriveまたはFiles内のフォルダを選ぶと、すぐに再生できます。"
+            if typeSize.isAccessibilitySize {
+                return String(localized: "Choose a folder with your music.")
+            }
+            return String(localized: "Choose a music folder in iCloud Drive or Files. Next time, tap Shuffle to start with a random track.")
         }
     }
 
@@ -65,7 +77,7 @@ struct EmptyLibraryView: View {
         case .error:
             return "exclamationmark.icloud"
         case .noFolder, .ready:
-            return "music.note.list"
+            return "shuffle"
         }
     }
 

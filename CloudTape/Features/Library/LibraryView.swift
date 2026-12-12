@@ -2,10 +2,14 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct LibraryView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var library: MusicLibrary
     @EnvironmentObject private var player: AudioPlayer
     @AppStorage(AppSettingsKey.restoreLastPlayback) private var restoreLastPlayback = false
     @AppStorage(AppSettingsKey.librarySortOrder) private var sortOrder = LibrarySortOrder.filename
+    @AppStorage("didShowFavoriteHint") private var didShowFavoriteHint = false
+    @State private var showFavoriteHint = false
     @StateObject private var favorites = FavoritesStore()
     @StateObject private var supportStore = SupportDevelopmentStore()
     @State private var isImportingFolder = false
@@ -13,6 +17,10 @@ struct LibraryView: View {
     @State private var isSupportPresented = false
     @State private var isSearchPresented = false
     @State private var searchText = ""
+    @Namespace private var searchGlass
+    @FocusState private var searchFocused: Bool
+    @State private var orderedTracks: [Track] = []
+    @State private var displayedTracks: [Track] = []
     @State private var isPlayerExpanded = false
     @State private var playerDragTranslation: CGFloat = 0
     @State private var playbackMessage: String?
@@ -26,69 +34,82 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
+                let visibleTracks = displayedTracks
                 ZStack(alignment: .bottom) {
-                    libraryContent
-                        .blur(radius: 8 * playerExpansionProgress)
+                    libraryContent(tracks: visibleTracks, reserveControls: typeSize.isAccessibilitySize && !isPlayerExpanded && geometry.size.height > 440)
+                        .blur(radius: reduceMotion ? 0 : 8 * playerExpansionProgress)
+                        .opacity(showSearchPrompt ? 0 : 1)
+                        .animation(searchFade, value: showSearchPrompt)
+                        .accessibilityHidden(isPlayerExpanded || showSearchPrompt)
+                        .allowsHitTesting(!isPlayerExpanded && !showSearchPrompt)
+
+                    VStack(spacing: 8) {
+                        Text("Search your music").font(.title2.bold())
+                        Text("Find songs by title, artist, or album.")
+                            .foregroundStyle(.secondary)
+                    }
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, player.currentTrack == nil ? 0 : 96)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .opacity(showSearchPrompt ? 1 : 0)
+                    .animation(searchFade, value: showSearchPrompt)
+                    .accessibilityHidden(!showSearchPrompt || isPlayerExpanded)
+                    .allowsHitTesting(false)
 
                     Color.black
                         .opacity(0.18 * playerExpansionProgress)
                         .ignoresSafeArea()
                         .allowsHitTesting(isPlayerExpanded)
 
-                    if player.currentTrack != nil {
-                        PlayerBar(
-                            isExpanded: isPlayerExpanded,
-                            expansionProgress: playerExpansionProgress,
-                            maximumExpandedHeight: max(420, geometry.size.height - 110),
-                            toggleExpanded: togglePlayerExpansion
-                        )
-                        .environmentObject(player)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 12)
-                        .offset(y: playerCardOffset)
-                        .scaleEffect(playerCardScale, anchor: .bottom)
-                        .simultaneousGesture(playerDragGesture)
-                        .animation(.spring(response: 0.42, dampingFraction: 0.84), value: isPlayerExpanded)
-                        .animation(.interactiveSpring(response: 0.28, dampingFraction: 0.86), value: playerDragTranslation)
-                        .accessibilityAction(named: Text(isPlayerExpanded ? "ミニプレイヤーに戻す" : "フルプレイヤーを表示")) {
-                            togglePlayerExpansion()
+                    VStack(alignment: .trailing, spacing: 18) {
+                        floatingPlaybackButton(tracks: visibleTracks)
+                            .opacity(showSearchPrompt ? 0 : 1)
+                            .allowsHitTesting(!showSearchPrompt)
+                            .accessibilityHidden(showSearchPrompt)
+                            .animation(searchFade, value: showSearchPrompt)
+                            .padding(.trailing, 24)
+                            .padding(.bottom, player.currentTrack == nil ? 28 : 0)
+                            .animation(reduceMotion ? nil : .smooth(duration: 0.24), value: player.currentTrack != nil)
+
+                        if player.currentTrack != nil {
+                            PlayerBar(
+                                isExpanded: isPlayerExpanded,
+                                expansionProgress: playerExpansionProgress,
+                                maximumExpandedHeight: max(420, geometry.size.height - 110),
+                                toggleExpanded: togglePlayerExpansion
+                            )
+                            .environmentObject(player)
+                            .onChange(of: isPlayerExpanded) { if isPlayerExpanded { searchFocused = false } }
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 12)
+                            .offset(y: playerCardOffset)
+                            .scaleEffect(playerCardScale, anchor: .bottom)
+                            .simultaneousGesture(playerDragGesture)
+                            .animation(playerAnimation, value: isPlayerExpanded)
+                            .animation(reduceMotion ? nil : .interactiveSpring(response: 0.14, dampingFraction: 0.9), value: playerDragTranslation)
+                            .accessibilityAction(named: Text(isPlayerExpanded ? String(localized: "Show Mini Player") : String(localized: "Show Now Playing"))) {
+                                togglePlayerExpansion()
+                            }
                         }
                     }
-                }
-                .overlay(alignment: .bottomTrailing) {
-                    floatingPlaybackButton
-                        .padding(.trailing, 24)
-                        .padding(.bottom, floatingButtonBottomPadding)
-                        .animation(.spring(response: 0.34, dampingFraction: 0.82), value: player.currentTrack?.id)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
-            .navigationTitle("CloudTape")
-            .navigationBarTitleDisplayMode(.large)
-            .onChange(of: library.tracks) { _, tracks in
+            .sensoryFeedback(.selection, trigger: favorites.paths)
+            .onChange(of: sortOrder) { refreshOrder() }
+            .onChange(of: favorites.paths) { refreshOrder() }
+            .onChange(of: searchQuery) { refreshResults() }
+            .onReceive(library.$tracks) { tracks in
+                refreshOrder(tracks)
                 restorePlaybackIfNeeded(from: tracks)
 #if DEBUG
                 startDemoPlaybackIfNeeded(from: tracks)
                 showDemoSearchIfNeeded(from: tracks)
 #endif
             }
-            .onChange(of: isSearchPresented) { _, isPresented in
-                if !isPresented {
-                    searchText = ""
-                }
-            }
-            .modifier(LibrarySearchModifier(searchText: $searchText, isPresented: $isSearchPresented))
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button {
-                        isSearchPresented = true
-                    } label: {
-                        Image(systemName: "magnifyingglass")
-                    }
-                    .accessibilityLabel("検索")
-
-                    libraryMenu
-                }
-            }
+            .navigationTitle(isSearchPresented ? "" : "CloudTape")
+            .navigationBarTitleDisplayMode(isSearchPresented ? .inline : .large)
             .fileImporter(
                 isPresented: $isImportingFolder,
                 allowedContentTypes: [.folder],
@@ -100,18 +121,20 @@ struct LibraryView: View {
                         library.loadFolder(url)
                     }
                 case .failure(let error):
-                    library.errorMessage = error.localizedDescription
+                    guard (error as? CocoaError)?.code != .userCancelled else { return }
+                    library.errorMessage = String(localized: "Check that the folder opens in Files, then choose it again.")
                 }
             }
-            .alert("読み込みエラー", isPresented: Binding(
+            .alert(String(localized: "Check Your Folder"), isPresented: Binding(
                 get: { library.errorMessage != nil },
                 set: { if !$0 { library.errorMessage = nil } }
             )) {
-                Button("OK", role: .cancel) {}
+                Button(String(localized: "Choose Folder Again")) { isImportingFolder = true }
+                Button(String(localized: "Close"), role: .cancel) {}
             } message: {
                 Text(library.errorMessage ?? "")
             }
-            .alert("再生できません", isPresented: Binding(
+            .alert(String(localized: "Can’t Play Audio"), isPresented: Binding(
                 get: { playbackMessage != nil || player.errorMessage != nil },
                 set: {
                     if !$0 {
@@ -139,10 +162,12 @@ struct LibraryView: View {
                 SupportDevelopmentView(store: supportStore)
             }
         }
+        // Keep the search glass anchored while the system navigation title collapses.
+        .overlay(alignment: .topTrailing) { libraryHeader }
     }
 
     @ViewBuilder
-    private var libraryContent: some View {
+    private func libraryContent(tracks: [Track], reserveControls: Bool) -> some View {
         if library.tracks.isEmpty || library.state == .scanning {
             EmptyLibraryView(
                 state: library.state,
@@ -157,13 +182,13 @@ struct LibraryView: View {
                     syncingRow(count: count)
                 }
 
-                if displayedTracks.isEmpty {
+                if tracks.isEmpty {
                     noSearchResultsRow
                 } else {
-                    ForEach(displayedTracks) { track in
+                    ForEach(tracks) { track in
                         HStack(spacing: 8) {
                             Button {
-                                player.play(track: track, in: orderedTracks)
+                                player.play(track: track, in: tracks)
                             } label: {
                                 TrackRow(track: track, isCurrent: player.currentTrack?.id == track.id)
                                     .contentShape(Rectangle())
@@ -172,74 +197,98 @@ struct LibraryView: View {
 
                             Button {
                                 favorites.toggle(track)
+                                if favorites.contains(track), !didShowFavoriteHint {
+                                    didShowFavoriteHint = true
+                                    showFavoriteHint = true
+                                } else if favorites.paths.isEmpty {
+                                    showFavoriteHint = false
+                                }
                             } label: {
                                 Image(systemName: favorites.contains(track) ? "heart.fill" : "heart")
                                     .foregroundStyle(favorites.contains(track) ? Color.pink : Color.secondary)
                                     .frame(width: 44, height: 44)
                             }
                             .buttonStyle(.borderless)
-                            .accessibilityLabel(favorites.contains(track) ? "お気に入りを解除: \(track.title)" : "お気に入りに追加: \(track.title)")
-                            .accessibilityValue(favorites.contains(track) ? "登録済み" : "未登録")
+                            .accessibilityLabel(favorites.contains(track) ? String(localized: "Remove from Favorites: \(track.title)") : String(localized: "Add to Favorites: \(track.title)"))
+                            .accessibilityValue(favorites.contains(track) ? String(localized: "Favorite") : String(localized: "Not a Favorite"))
                         }
                     }
                 }
             }
             .listStyle(.plain)
-            .safeAreaPadding(.bottom, contentBottomPadding)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if showFavoriteHint {
+                    favoriteHint
+                }
+            }
+            .safeAreaPadding(.bottom, reserveControls ? 12 : contentBottomPadding)
+            .padding(.bottom, reserveControls ? contentBottomPadding : 0)
         }
     }
 
     private var contentBottomPadding: CGFloat {
-        player.currentTrack == nil ? 108 : 168
+        if typeSize.isAccessibilitySize { return player.currentTrack == nil ? 112 : 228 }
+        return player.currentTrack == nil ? 108 : 168
+    }
+
+    private var favoriteHint: some View {
+        let message = String(localized: "Shuffle plays your favorites in random order first, then shuffles the remaining tracks.")
+        return HStack(spacing: 12) {
+            Image(systemName: "heart.fill")
+                .foregroundStyle(.pink)
+                .accessibilityHidden(true)
+            Text(message)
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                showFavoriteHint = false
+            } label: {
+                Image(systemName: "xmark")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(String(localized: "Dismiss Hint"))
+        }
+        .padding(.leading, 16)
+        .padding(.vertical, 8)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .padding(.horizontal, 16)
+        .task {
+            AccessibilityNotification.Announcement(message).post()
+            try? await Task.sleep(for: .seconds(7))
+            guard !Task.isCancelled else { return }
+            showFavoriteHint = false
+        }
     }
 
     @ViewBuilder
-    private var floatingPlaybackButton: some View {
-        if !library.tracks.isEmpty && library.state != .scanning {
-            if !isPlayerExpanded {
-                floatingActionButton(
-                    systemName: "shuffle.circle.fill",
-                    size: player.currentTrack == nil ? 64 : 52,
-                    iconSize: player.currentTrack == nil ? 29 : 24,
-                    accessibilityLabel: "ランダムな曲を再生",
-                    foregroundStyle: Color.white,
-                    backgroundStyle: Color.accentColor
-                ) {
-                    playRandomTrack()
+    private func floatingPlaybackButton(tracks: [Track]) -> some View {
+        if !tracks.isEmpty && library.state != .scanning && !isPlayerExpanded {
+            let compact = player.currentTrack != nil
+            Button {
+                playRandomTrack(in: tracks)
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "shuffle")
+                        .font(.system(size: compact ? 20 : 21, weight: .bold))
+                    if !compact {
+                        Text(String(localized: "Shuffle"))
+                            .font(.headline)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
                 }
-                .transition(.scale(scale: 0.82, anchor: .bottomTrailing).combined(with: .opacity))
+                .padding(.horizontal, compact ? 0 : 8)
+                .frame(minWidth: compact ? 36 : 24, minHeight: 40)
+                .clipped()
+                .contentShape(Capsule())
             }
+            .shuffleButtonStyle(compact: compact)
+            .geometryGroup()
+            .accessibilityLabel(searchQuery.isEmpty ? String(localized: "Shuffle") : String(localized: "Shuffle Search Results"))
+            .transition(.scale(scale: 0.82, anchor: .bottomTrailing).combined(with: .opacity))
         }
-    }
-
-    private var floatingButtonBottomPadding: CGFloat {
-        player.currentTrack == nil ? 28 : 112
-    }
-
-    private func floatingActionButton(
-        systemName: String,
-        size: CGFloat,
-        iconSize: CGFloat,
-        accessibilityLabel: String,
-        foregroundStyle: Color = Color.black.opacity(0.88),
-        backgroundStyle: Color = Color.white.opacity(0.96),
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: iconSize, weight: .bold))
-                .foregroundStyle(foregroundStyle)
-                .frame(width: size, height: size)
-                .background {
-                    Circle()
-                        .fill(backgroundStyle)
-                        .shadow(color: .black.opacity(0.24), radius: 14, x: 0, y: 7)
-                        .shadow(color: .black.opacity(0.12), radius: 3, x: 0, y: 1)
-                }
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel)
     }
 
     private var libraryMenu: some View {
@@ -247,17 +296,17 @@ struct LibraryView: View {
             Button {
                 isImportingFolder = true
             } label: {
-                Label("フォルダを追加", systemImage: "folder.badge.plus")
+                Label(library.folderURL == nil ? String(localized: "Choose Folder") : String(localized: "Change Folder"), systemImage: "folder")
             }
 
             Menu {
-                Picker("並び順", selection: $sortOrder) {
+                Picker(String(localized: "Sort By"), selection: $sortOrder) {
                     ForEach(LibrarySortOrder.allCases) { order in
                         Text(order.title).tag(order)
                     }
                 }
             } label: {
-                Label("並び順", systemImage: "arrow.up.arrow.down")
+                Label(String(localized: "Sort By"), systemImage: "arrow.up.arrow.down")
             }
 
             Divider()
@@ -265,49 +314,166 @@ struct LibraryView: View {
             Button {
                 isSupportPresented = true
             } label: {
-                Label("開発を応援する", systemImage: "cup.and.saucer")
+                Label(String(localized: "Leave a Tip"), systemImage: "cup.and.saucer")
             }
 
             Button {
                 isSettingsPresented = true
             } label: {
-                Label("設定", systemImage: "gearshape")
+                Label(String(localized: "Settings"), systemImage: "gearshape")
             }
 
             Button {
-                informationMessage = "CloudTapeは、フォルダ内の音楽をすぐランダム再生できるローカルプレイヤーです。"
+                informationMessage = String(localized: "CloudTape plays music from your own folder. Tap Shuffle to start with a random track.")
             } label: {
-                Label("このアプリについて", systemImage: "info.circle")
+                Label(String(localized: "About CloudTape"), systemImage: "info.circle")
             }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.headline)
                 .frame(width: 44, height: 44)
         }
-        .accessibilityLabel("ライブラリメニュー")
+        .accessibilityLabel(String(localized: "Library Menu"))
     }
 
-    private var orderedTracks: [Track] {
-        favorites.favoritesFirst(sortOrder.sorted(library.tracks))
+    private var showSearchPrompt: Bool {
+        isSearchPresented && searchQuery.isEmpty
     }
 
-    private var displayedTracks: [Track] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let sortedTracks = orderedTracks
-        guard !query.isEmpty else { return sortedTracks }
-        return sortedTracks.filter { track in
-            track.title.localizedCaseInsensitiveContains(query)
-                || track.subtitle.localizedCaseInsensitiveContains(query)
-                || track.artist?.localizedCaseInsensitiveContains(query) == true
-                || track.album?.localizedCaseInsensitiveContains(query) == true
+    private var searchFade: Animation? {
+        reduceMotion ? nil : .easeInOut(duration: 0.18)
+    }
+
+    private var libraryHeader: some View {
+        ZStack(alignment: .trailing) {
+            if #available(iOS 26, *) {
+                GlassEffectContainer(spacing: 8) {
+                    searchControls
+                }
+            } else {
+                searchControls
+            }
         }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .animation(reduceMotion ? nil : .spring(duration: 0.32, bounce: 0.08), value: isSearchPresented)
+    }
+
+    private func presentSearch() {
+        collapsePlayerForSearch()
+        isSearchPresented = true
+    }
+
+    private func collapsePlayerForSearch() {
+        guard isPlayerExpanded || playerDragTranslation != 0 else { return }
+        withAnimation(playerAnimation) {
+            isPlayerExpanded = false
+            playerDragTranslation = 0
+        }
+    }
+
+    private var searchControls: some View {
+        HStack(spacing: 8) {
+            if isSearchPresented {
+                searchField
+                    .searchSurface("library", in: searchGlass)
+                    .transition(.blurReplace)
+                closeSearchButton
+                    .searchSurface("close", in: searchGlass)
+                    .transition(.scale.combined(with: .opacity))
+            } else {
+                HStack(spacing: 0) {
+                    Button {
+                        presentSearch()
+                    } label: {
+                        Image(systemName: "magnifyingglass")
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(String(localized: "Search"))
+
+                    libraryMenu
+                }
+                .font(.title3)
+                .searchSurface("library", in: searchGlass)
+                .transition(.blurReplace)
+            }
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            TextField("Search CloudTape", text: $searchText)
+                .focused($searchFocused)
+                .onChange(of: searchFocused) {
+                    if searchFocused { collapsePlayerForSearch() }
+                }
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .onSubmit { searchFocused = false }
+                .task {
+                    if !reduceMotion {
+                        try? await Task.sleep(for: .milliseconds(190))
+                    }
+                    guard !Task.isCancelled, isSearchPresented, !isPlayerExpanded else { return }
+                    searchFocused = true
+                }
+            if !searchText.isEmpty {
+                Button {
+                    searchText = ""
+                    searchFocused = true
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Clear Search")
+            }
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, searchText.isEmpty ? 14 : 0)
+        .frame(minHeight: 46)
+    }
+
+    private var closeSearchButton: some View {
+        Button {
+            searchFocused = false
+            searchText = ""
+            isSearchPresented = false
+        } label: {
+            Image(systemName: "xmark")
+                .font(.body.weight(.medium))
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .accessibilityLabel("Close")
+    }
+
+    private var searchQuery: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    // Playback progress and drag gestures must not sort or filter the library.
+    private func refreshOrder(_ tracks: [Track]? = nil) {
+        orderedTracks = favorites.favoritesFirst(sortOrder.sorted(tracks ?? library.tracks))
+        refreshResults()
+    }
+
+    private func refreshResults() {
+        let query = searchQuery
+        displayedTracks = query.isEmpty ? orderedTracks : orderedTracks.filter { $0.matchesSearch(query) }
     }
 
     private var noSearchResultsRow: some View {
         ContentUnavailableView {
-            Label("見つかりません", systemImage: "magnifyingglass")
+            Label(String(localized: "No Results"), systemImage: "magnifyingglass")
         } description: {
-            Text("別のキーワードを試してください。")
+            Text(String(localized: "Try a different search."))
         }
         .frame(maxWidth: .infinity, minHeight: 260)
         .listRowSeparator(.hidden)
@@ -315,9 +481,13 @@ struct LibraryView: View {
 
     private func syncingRow(count: Int) -> some View {
         StatusRow(
-            message: "\(count)曲をiCloudから同期中",
+            message: String(localized: "Syncing from iCloud (\(count))"),
             systemImage: "icloud.and.arrow.down"
         )
+    }
+
+    private var playerAnimation: Animation? {
+        reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.9)
     }
 
     private var playerExpansionProgress: CGFloat {
@@ -330,12 +500,13 @@ struct LibraryView: View {
 
     private var playerCardOffset: CGFloat {
         if isPlayerExpanded {
-            return max(playerDragTranslation, 0)
+            return min(max(playerDragTranslation, 0), 260)
         }
-        return min(playerDragTranslation * 0.32, 0)
+        return max(min(playerDragTranslation * 0.55, 0), -140)
     }
 
     private var playerCardScale: CGFloat {
+        if reduceMotion { return 1 }
         if isPlayerExpanded {
             return 1 - min(max(playerDragTranslation / 620, 0), 0.045)
         }
@@ -347,12 +518,12 @@ struct LibraryView: View {
             .onChanged { value in
                 guard player.currentTrack != nil else { return }
                 guard isMostlyVertical(value) else { return }
-                playerDragTranslation = value.translation.height
+                if !reduceMotion { playerDragTranslation = value.translation.height }
             }
             .onEnded { value in
                 guard player.currentTrack != nil else { return }
                 defer {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.84)) {
+                    withAnimation(playerAnimation) {
                         playerDragTranslation = 0
                     }
                 }
@@ -360,7 +531,7 @@ struct LibraryView: View {
 
                 let translation = value.translation.height
                 let predicted = value.predictedEndTranslation.height
-                withAnimation(.spring(response: 0.42, dampingFraction: 0.84)) {
+                withAnimation(playerAnimation) {
                     if isPlayerExpanded {
                         if translation > 90 || predicted > 190 {
                             isPlayerExpanded = false
@@ -378,16 +549,17 @@ struct LibraryView: View {
 
     private func togglePlayerExpansion() {
         guard player.currentTrack != nil else { return }
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.84)) {
+        withAnimation(playerAnimation) {
             isPlayerExpanded.toggle()
             playerDragTranslation = 0
         }
     }
 
     @discardableResult
-    private func playRandomTrack() -> Bool {
-        guard player.playRandomTrack(in: orderedTracks) else {
-            playbackMessage = "再生できる曲がありません。"
+    private func playRandomTrack(in tracks: [Track]) -> Bool {
+        guard player.playRandomTrack(in: tracks) else {
+            guard player.errorMessage == nil else { return false }
+            playbackMessage = String(localized: "No tracks are available to play.")
             return false
         }
         return true
@@ -397,12 +569,12 @@ struct LibraryView: View {
         guard restoreLastPlayback else { return }
         guard !didRestoreLastPlayback, !tracks.isEmpty else { return }
         didRestoreLastPlayback = true
-        player.restoreLastPlayback(in: favorites.favoritesFirst(sortOrder.sorted(tracks)))
+        player.restoreLastPlayback(in: orderedTracks)
     }
 
     private func playSampleAudio() {
         guard let url = Bundle.main.url(forResource: "CloudTape-Demo-Audio", withExtension: "m4a") else {
-            playbackMessage = "サンプル音源を読み込めませんでした。"
+            playbackMessage = String(localized: "Couldn’t load the sample track.")
             return
         }
 
@@ -426,7 +598,7 @@ struct LibraryView: View {
         guard tracks.contains(where: { $0.artworkData != nil }) else { return }
 
         didStartDemoPlayback = true
-        if playRandomTrack(), DemoLaunchOptions.current.expandPlayer {
+        if playRandomTrack(in: displayedTracks), DemoLaunchOptions.current.expandPlayer {
             isPlayerExpanded = true
         }
     }
@@ -436,28 +608,10 @@ struct LibraryView: View {
         guard !didShowDemoSearch, !tracks.isEmpty else { return }
 
         didShowDemoSearch = true
-        isSearchPresented = true
+        presentSearch()
         searchText = DemoLaunchOptions.current.searchQuery
     }
 #endif
-}
-
-private struct LibrarySearchModifier: ViewModifier {
-    @Binding var searchText: String
-    @Binding var isPresented: Bool
-
-    func body(content: Content) -> some View {
-        if isPresented {
-            content.searchable(
-                text: $searchText,
-                isPresented: $isPresented,
-                placement: .navigationBarDrawer(displayMode: .automatic),
-                prompt: "CloudTapeを検索"
-            )
-        } else {
-            content
-        }
-    }
 }
 
 #if DEBUG
@@ -473,3 +627,28 @@ private struct LibrarySearchModifier: ViewModifier {
         .environmentObject(AudioPlayer(userDefaults: UserDefaults(suiteName: "CloudTapePreviewEmpty") ?? .standard))
 }
 #endif
+
+private extension View {
+    @ViewBuilder
+    func shuffleButtonStyle(compact: Bool) -> some View {
+        if #available(iOS 26, *) {
+            buttonStyle(.glassProminent)
+                .buttonBorderShape(compact ? .circle : .capsule)
+                .tint(Color.accentColor)
+        } else {
+            buttonStyle(.borderedProminent)
+                .buttonBorderShape(compact ? .circle : .capsule)
+                .controlSize(.large)
+        }
+    }
+
+    @ViewBuilder
+    func searchSurface(_ id: String, in namespace: Namespace.ID) -> some View {
+        if #available(iOS 26, *) {
+            glassEffect(.regular.interactive(), in: Capsule())
+                .glassEffectID(id, in: namespace)
+        } else {
+            background(.regularMaterial, in: Capsule())
+        }
+    }
+}

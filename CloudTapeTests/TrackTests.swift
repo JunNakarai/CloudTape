@@ -2,6 +2,17 @@ import XCTest
 @testable import CloudTape
 
 final class TrackTests: XCTestCase {
+    func testSearchMatchesMetadataAndExcludesUnrelatedTracks() {
+        let root = URL(fileURLWithPath: "/music")
+        let song = Track.from(url: root.appendingPathComponent("Song.mp3"), root: root)
+            .withMetadata(title: "First Noel", artist: "Studio", album: "Sessions", duration: nil, artworkData: nil)
+        let tracks = [song, Track.from(url: root.appendingPathComponent("Other.mp3"), root: root)]
+        for query in ["noel", "STUDIO", "Sessions"] {
+            XCTAssertEqual(tracks.filter { $0.matchesSearch(query) }, [song])
+        }
+        XCTAssertFalse(tracks.contains { $0.matchesSearch("missing") })
+    }
+
     func testTrackFromURLUsesRelativeFolderAsSubtitle() {
         let root = URL(fileURLWithPath: "/tmp/CloudTape")
         let url = root.appendingPathComponent("Albums/Track One.mp3")
