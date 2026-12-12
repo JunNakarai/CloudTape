@@ -1,0 +1,1060 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Find songs by title, artist, or album.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲名、アーティスト名、アルバム名で検索できます。"
+          }
+        }
+      }
+    },
+    "Search your music": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音楽を検索"
+          }
+        }
+      }
+    },
+    "About": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他"
+          }
+        }
+      }
+    },
+    "About CloudTape": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアプリについて"
+          }
+        }
+      }
+    },
+    "Add to Favorites: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入りに追加: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to Favorites: %@"
+          }
+        }
+      }
+    },
+    "App Version": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョン"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示"
+          }
+        }
+      }
+    },
+    "Can’t Open Folder": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダを開けません"
+          }
+        }
+      }
+    },
+    "Can’t Play Audio": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生できません"
+          }
+        }
+      }
+    },
+    "Change Folder": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダを変更"
+          }
+        }
+      }
+    },
+    "Check Your Folder": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダの確認が必要です"
+          }
+        }
+      }
+    },
+    "Check that the folder opens in Files, then choose it again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「ファイル」でフォルダを開けるか確認して、もう一度選んでください。"
+          }
+        }
+      }
+    },
+    "Check the folder location and permissions in Files, then choose it again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「ファイル」でフォルダの場所とアクセス権を確認し、もう一度選んでください。"
+          }
+        }
+      }
+    },
+    "Checking Your Library": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリを確認中"
+          }
+        }
+      }
+    },
+    "Checking price": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "価格を確認しています"
+          }
+        }
+      }
+    },
+    "Choose Folder": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダを選ぶ"
+          }
+        }
+      }
+    },
+    "Choose Folder Again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダを選び直す"
+          }
+        }
+      }
+    },
+    "Choose a folder with music files such as MP3 or M4A.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MP3やM4Aなどの音楽ファイルが入ったフォルダを選んでください。"
+          }
+        }
+      }
+    },
+    "Choose a folder with your music.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音楽の入ったフォルダを選んでください。"
+          }
+        }
+      }
+    },
+    "Choose a music folder in iCloud Drive or Files. Next time, tap Shuffle to start with a random track.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Driveや「ファイル」から音楽フォルダを選びましょう。次からはひと押しで、最初の曲からシャッフル。"
+          }
+        }
+      }
+    },
+    "Choose a track": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲を選択してください"
+          }
+        }
+      }
+    },
+    "Choose the folder again to let CloudTape reopen it next time.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次回起動時にこのフォルダを開くには、もう一度フォルダを選んでください。"
+          }
+        }
+      }
+    },
+    "Choose your music folder again to restore access.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回のフォルダを開けませんでした。もう一度選択してください。"
+          }
+        }
+      }
+    },
+    "Clear Search": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索文字を消去"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        }
+      }
+    },
+    "CloudTape does not bundle third-party open source libraries.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CloudTapeにはサードパーティのオープンソースライブラリは含まれていません。"
+          }
+        }
+      }
+    },
+    "CloudTape plays music from your own folder. Tap Shuffle to start with a random track.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CloudTapeは、フォルダ内の音楽をすぐランダム再生できるローカルプレイヤーです。"
+          }
+        }
+      }
+    },
+    "Couldn’t complete the purchase. Please try again later.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を完了できませんでした。時間をおいてもう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Couldn’t complete the purchase: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を完了できませんでした: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t complete the purchase: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t load the sample track.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サンプル音源を読み込めませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t load the support item: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "応援アイテムを取得できませんでした: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load the support item: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t open this track. Check its location and iCloud Drive status.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この曲を開けませんでした。ファイルの場所やiCloud Driveの状態を確認してください。"
+          }
+        }
+      }
+    },
+    "Couldn’t start background playback. End any calls or other audio playback and try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックグラウンド再生の準備ができませんでした。通話やほかのアプリの再生を終了して、もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Couldn’t start the download. Check your connection and iCloud Drive status.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードを開始できませんでした。通信環境とiCloud Driveの状態を確認してください。"
+          }
+        }
+      }
+    },
+    "Couldn’t verify the App Store transaction.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store の取引を検証できませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t verify the purchase: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を確認できませんでした: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t verify the purchase: %@"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダーク固定"
+          }
+        }
+      }
+    },
+    "Dismiss Hint": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "案内を閉じる"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        }
+      }
+    },
+    "Downloading from iCloud Drive (%lld). Play your music when the download finishes.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld曲をiCloud Driveからダウンロードしています。完了すると再生できます。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading from iCloud Drive (%lld). Play your music when the download finishes."
+          }
+        }
+      }
+    },
+    "Downloading “%@” from iCloud. Try playing it again when the download finishes.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」をiCloudからダウンロード中です。完了後にもう一度再生してください。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading “%@” from iCloud. Try playing it again when the download finishes."
+          }
+        }
+      }
+    },
+    "Favorite": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登録済み"
+          }
+        }
+      }
+    },
+    "Filename": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイル名順"
+          }
+        }
+      }
+    },
+    "Help support the development of CloudTape.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CloudTape の開発継続を応援できます。"
+          }
+        }
+      }
+    },
+    "In-app purchases are disabled. Check purchase restrictions in Screen Time.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末ではApp内課金が許可されていません。スクリーンタイムなどの購入制限を確認してください。"
+          }
+        }
+      }
+    },
+    "Library Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリメニュー"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライト固定"
+          }
+        }
+      }
+    },
+    "Newest First": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加日時（新しい順）"
+          }
+        }
+      }
+    },
+    "Next Track": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の曲"
+          }
+        }
+      }
+    },
+    "No Music Found": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音楽が見つかりません"
+          }
+        }
+      }
+    },
+    "No Results": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見つかりません"
+          }
+        }
+      }
+    },
+    "No tracks are available to play.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生できる曲がありません。"
+          }
+        }
+      }
+    },
+    "No tracks are available. Check the file locations and sync status.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生できる曲が見つかりません。ファイルの場所や同期状態を確認してください。"
+          }
+        }
+      }
+    },
+    "Not Playing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未再生"
+          }
+        }
+      }
+    },
+    "Not a Favorite": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未登録"
+          }
+        }
+      }
+    },
+    "OSS Licenses": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オープンソースライセンス"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフ"
+          }
+        }
+      }
+    },
+    "Oldest First": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加日時（古い順）"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オン"
+          }
+        }
+      }
+    },
+    "One Tap to Shuffle": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひと押しでランダム再生"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一時停止"
+          }
+        }
+      }
+    },
+    "Play": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生"
+          }
+        }
+      }
+    },
+    "Playback": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生"
+          }
+        }
+      }
+    },
+    "Playback Position": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生位置"
+          }
+        }
+      }
+    },
+    "Playback stopped. Choose another track.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生を続けられませんでした。別の曲を選んでください。"
+          }
+        }
+      }
+    },
+    "Previous Track": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前の曲"
+          }
+        }
+      }
+    },
+    "Privacy Policy": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーポリシー"
+          }
+        }
+      }
+    },
+    "Processing purchase": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を処理しています"
+          }
+        }
+      }
+    },
+    "Purchase canceled.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入はキャンセルされました。"
+          }
+        }
+      }
+    },
+    "Purchase pending. The App Store will notify you when it’s complete.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入は保留中です。完了すると App Store から通知されます。"
+          }
+        }
+      }
+    },
+    "Reading the audio files in your folder.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択したフォルダの音楽ファイルを読み込んでいます。"
+          }
+        }
+      }
+    },
+    "Remove from Favorites: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入りを解除: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from Favorites: %@"
+          }
+        }
+      }
+    },
+    "Resume Last Playback Position": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回の再生位置を復元"
+          }
+        }
+      }
+    },
+    "Resume from where you left off the next time you open CloudTape. Playback starts when you tap Play.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次回起動時に前回の曲と再生位置を復元します。再生ボタンを押すまで音は出ません。"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索"
+          }
+        }
+      }
+    },
+    "Search CloudTape": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CloudTapeを検索"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        }
+      }
+    },
+    "Show Mini Player": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミニプレイヤーに戻す"
+          }
+        }
+      }
+    },
+    "Show Now Playing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フルプレイヤーを表示"
+          }
+        }
+      }
+    },
+    "Shuffle": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ランダム再生"
+          }
+        }
+      }
+    },
+    "Shuffle Search Results": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索結果からランダム再生"
+          }
+        }
+      }
+    },
+    "Shuffle plays your favorites in random order first, then shuffles the remaining tracks.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ランダム再生では、お気に入りを先に、そのあと残りの曲をシャッフルします。"
+          }
+        }
+      }
+    },
+    "Sort By": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "並び順"
+          }
+        }
+      }
+    },
+    "Support": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "応援する"
+          }
+        }
+      }
+    },
+    "Leave a Tip": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開発を応援する"
+          }
+        }
+      }
+    },
+    "Support is currently unavailable. Please try again later.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在、応援アイテムを利用できません。時間をおいて、もう一度読み込んでください。"
+          }
+        }
+      }
+    },
+    "Swipe up to expand or down to collapse the player.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下にドラッグしてプレイヤーを開閉できます"
+          }
+        }
+      }
+    },
+    "Syncing from iCloud": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloudから同期中"
+          }
+        }
+      }
+    },
+    "Syncing from iCloud (%lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld曲をiCloudから同期中"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Syncing from iCloud (%lld)"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動"
+          }
+        }
+      }
+    },
+    "Thank you!": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ありがとうございます"
+          }
+        }
+      }
+    },
+    "Theme": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テーマ"
+          }
+        }
+      }
+    },
+    "This optional purchase does not unlock extra features. All core features remain available to everyone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入しても追加機能は解放されません。CloudTape はこれまでどおりすべての基本機能を利用できます。"
+          }
+        }
+      }
+    },
+    "Toggle Shuffle": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シャッフル再生を切り替え"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度読み込む"
+          }
+        }
+      }
+    },
+    "Try Sample Audio": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サンプル音源を試す"
+          }
+        }
+      }
+    },
+    "Try a different search.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のキーワードを試してください。"
+          }
+        }
+      }
+    },
+    "Try another track or check whether this one opens in Files.\n\n%@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別の曲を試すか、「ファイル」でこの曲を開けるか確認してください。\n\n%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try another track or check whether this one opens in Files.\n\n%@"
+          }
+        }
+      }
+    },
+    "Unknown": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不明"
+          }
+        }
+      }
+    },
+    "☕ Buy Me a Coffee": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "☕ コーヒー1杯分で応援"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
