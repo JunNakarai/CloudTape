@@ -34,7 +34,6 @@ struct DemoLaunchOptions {
 struct CloudTapeApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppSettingsKey.restoreLastPlayback) private var restoreLastPlayback = false
-    @AppStorage(AppSettingsKey.rescanLibraryOnLaunch) private var rescanLibraryOnLaunch = true
     @AppStorage(AppSettingsKey.theme) private var themeRawValue = AppTheme.system.rawValue
     @StateObject private var library = MusicLibrary()
     @StateObject private var player = AudioPlayer()
@@ -54,16 +53,13 @@ struct CloudTapeApp: App {
 #if DEBUG
                     if DemoLaunchOptions.current.emptyLibrary {
                         return
-                    } else if let demoFolderURL = DemoLaunchOptions.current.folderURL {
-                        library.loadFolder(demoFolderURL)
-                    } else if rescanLibraryOnLaunch {
-                        library.restoreLastFolder()
                     }
-#else
-                    if rescanLibraryOnLaunch {
-                        library.restoreLastFolder()
+                    if let demoFolderURL = DemoLaunchOptions.current.folderURL {
+                        library.loadFolder(demoFolderURL)
+                        return
                     }
 #endif
+                    library.restoreLastFolder()
                 }
                 .onChange(of: scenePhase) { _, phase in
                     guard restoreLastPlayback else { return }

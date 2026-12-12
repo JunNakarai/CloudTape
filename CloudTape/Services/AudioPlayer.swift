@@ -16,6 +16,7 @@ final class AudioPlayer: ObservableObject {
     private var queue: [Track] = []
     private var history: [Track] = []
     private var currentIndex = 0
+    private var selectionTask: Task<Void, Never>?
     private var player: AVPlayer?
     private var endObserver: NSObjectProtocol?
     private var failedObserver: NSObjectProtocol?
@@ -37,6 +38,7 @@ final class AudioPlayer: ObservableObject {
     }
 
     deinit {
+        selectionTask?.cancel()
         if let endObserver {
             NotificationCenter.default.removeObserver(endObserver)
         }
@@ -55,12 +57,14 @@ final class AudioPlayer: ObservableObject {
             try AVAudioSession.sharedInstance().setActive(true)
             return true
         } catch {
-            errorMessage = "バックグラウンド再生の準備ができませんでした。音量や再生設定を確認して、もう一度お試しください。"
+            errorMessage = String(localized: "Couldn’t start background playback. End any calls or other audio playback and try again.")
             return false
         }
     }
 
     func play(track: Track, in allTracks: [Track]) {
+        cancelSelection()
+        guard prepareForPlayback(track) else { return }
         tracks = allTracks
         history.removeAll()
         rebuildQueue(startingAt: track)
@@ -70,30 +74,93 @@ final class AudioPlayer: ObservableObject {
     @discardableResult
     func playRandomTrack(in allTracks: [Track]) -> Bool {
         guard !allTracks.isEmpty else { return false }
-        tracks = allTracks
-        history.removeAll()
-
         let favoritePaths = Set(userDefaults.stringArray(forKey: FavoritesStore.storageKey) ?? [])
         let preferred = allTracks.filter { favoritePaths.contains($0.url.standardizedFileURL.path) }
-        guard let track = (preferred.isEmpty ? allTracks : preferred).randomElement() else { return false }
-        setShuffleEnabled(true)
-        rebuildQueue(startingAt: track)
-        playCurrent(autoPlay: true)
+        guard let first = (preferred.isEmpty ? allTracks : preferred).randomElement() else { return false }
+        let candidates = PlaybackQueueBuilder.queue(
+            for: allTracks, startingAt: first, mode: .shuffled, favoritePaths: favoritePaths
+        )
+        selectPlayable(in: candidates, from: 0) { player, queue in
+            player.tracks = allTracks
+            player.history.removeAll()
+            player.setShuffleEnabled(true)
+            player.queue = queue
+            player.currentIndex = 0
+            player.playCurrent(autoPlay: true)
+        }
         return true
     }
 
+    // Keep the relative order of deferred tracks so newly downloaded favorites
+    // get another chance before the next non-favorite.
+    nonisolated static func playableIndex(
+        in queue: [Track], from start: Int, availability: (URL) -> TrackAvailability
+    ) -> (ready: Int?, pending: Int?) {
+        var pending: Int?
+        for index in queue.indices.dropFirst(start) {
+            if Task.isCancelled { break }
+            switch availability(queue[index].url) {
+            case .ready: return (index, pending)
+            case .downloading: pending = pending ?? index
+            case .unavailable: continue
+            }
+        }
+        return (nil, pending)
+    }
+
+    private func cancelSelection() {
+        selectionTask?.cancel()
+        selectionTask = nil
+    }
+
+    private func selectPlayable(
+        in candidates: [Track], from start: Int, commit: @escaping (AudioPlayer, [Track]) -> Void
+    ) {
+        cancelSelection()
+        // Reading provider metadata for a large offline library must not block taps.
+        let lookup = Task.detached(priority: .userInitiated) {
+            Self.playableIndex(in: candidates, from: start, availability: TrackAvailability.check)
+        }
+        selectionTask = Task { [weak self] in
+            let result = await withTaskCancellationHandler {
+                await lookup.value
+            } onCancel: {
+                lookup.cancel()
+            }
+            guard !Task.isCancelled, let self else { return }
+            self.selectionTask = nil
+            guard let index = result.ready else {
+                if let pending = result.pending {
+                    self.requestDownload(candidates[pending])
+                } else {
+                    self.errorMessage = String(localized: "No tracks are available. Check the file locations and sync status.")
+                }
+                return
+            }
+            var ordered = candidates
+            if index != start {
+                let track = ordered.remove(at: index)
+                ordered.insert(track, at: start)
+            }
+            commit(self, ordered)
+        }
+    }
+
     func restoreLastPlayback(in allTracks: [Track]) {
-        guard currentTrack == nil else { return }
+        guard currentTrack == nil, selectionTask == nil else { return }
         guard let path = userDefaults.string(forKey: lastTrackPathKey) else { return }
         guard let track = allTracks.first(where: { $0.url.path == path }) else { return }
 
+        guard TrackAvailability.check(track.url) == .ready else { return }
         tracks = allTracks
         rebuildQueue(startingAt: track)
+        let position = userDefaults.double(forKey: lastPlaybackPositionKey)
         playCurrent(autoPlay: false)
-        seek(to: userDefaults.double(forKey: lastPlaybackPositionKey))
+        seek(to: position)
     }
 
     func togglePlayPause() {
+        cancelSelection()
         guard player != nil else { return }
         if isPlaying {
             pause()
@@ -103,11 +170,13 @@ final class AudioPlayer: ObservableObject {
     }
 
     func seek(to seconds: TimeInterval) {
+        cancelSelection()
         guard let player else { return }
         let safeSeconds = sanitizedTime(seconds)
         let target = CMTime(seconds: safeSeconds, preferredTimescale: 600)
         player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
             Task { @MainActor in
+                guard self?.player === player else { return }
                 self?.currentTime = safeSeconds
                 self?.savePlaybackState()
                 self?.updateNowPlaying()
@@ -116,31 +185,30 @@ final class AudioPlayer: ObservableObject {
     }
 
     func next() {
-        guard !queue.isEmpty else { return }
-        guard currentIndex + 1 < queue.count else {
-            isPlaying = false
-            updateNowPlaying()
-            return
+        cancelSelection()
+        guard currentIndex + 1 < queue.count else { return }
+        selectPlayable(in: queue, from: currentIndex + 1) { player, queue in
+            if let currentTrack = player.currentTrack {
+                player.history.append(currentTrack)
+            }
+            player.queue = queue
+            player.currentIndex += 1
+            player.playCurrent(autoPlay: true)
         }
-        if let currentTrack {
-            history.append(currentTrack)
-        }
-        currentIndex += 1
-        playCurrent(autoPlay: true)
     }
 
     func previous() {
+        cancelSelection()
         guard !queue.isEmpty else { return }
-        if let previousTrack = history.popLast(), let previousIndex = queue.firstIndex(of: previousTrack) {
-            currentIndex = previousIndex
-            playCurrent(autoPlay: true)
-            return
-        }
-        currentIndex = max(currentIndex - 1, 0)
+        let index = history.last.flatMap { queue.firstIndex(of: $0) } ?? max(currentIndex - 1, 0)
+        guard prepareForPlayback(queue[index]) else { return }
+        _ = history.popLast()
+        currentIndex = index
         playCurrent(autoPlay: true)
     }
 
     func toggleShuffleMode() {
+        cancelSelection()
         setShuffleEnabled(mode == .ordered)
         if let currentTrack {
             rebuildQueue(startingAt: currentTrack)
@@ -164,9 +232,8 @@ final class AudioPlayer: ObservableObject {
     private func playCurrent(autoPlay: Bool) {
         guard queue.indices.contains(currentIndex) else { return }
         let track = queue[currentIndex]
-        guard prepareForPlayback(track) else { return }
-
         currentTrack = track
+        currentTime = 0
         savePlaybackState()
 
         if let endObserver {
@@ -182,14 +249,18 @@ final class AudioPlayer: ObservableObject {
 
         let item = AVPlayerItem(url: track.url)
         player = AVPlayer(playerItem: item)
-        currentTime = 0
         duration = sanitizedDuration(track.duration)
         endObserver = NotificationCenter.default.addObserver(
             forName: .AVPlayerItemDidPlayToEndTime,
             object: item,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in self?.nextAfterFinish() }
+            Task { @MainActor in
+                guard let self, self.player?.currentItem === item else { return }
+                self.isPlaying = false
+                self.updateNowPlaying()
+                if self.selectionTask == nil { self.next() }
+            }
         }
         failedObserver = NotificationCenter.default.addObserver(
             forName: .AVPlayerItemFailedToPlayToEndTime,
@@ -197,6 +268,7 @@ final class AudioPlayer: ObservableObject {
             queue: .main
         ) { [weak self] notification in
             Task { @MainActor in
+                guard self?.player?.currentItem === item else { return }
                 self?.handlePlaybackFailure(notification: notification)
             }
         }
@@ -205,7 +277,7 @@ final class AudioPlayer: ObservableObject {
             queue: .main
         ) { [weak self] time in
             Task { @MainActor in
-                guard let self else { return }
+                guard let self, self.player?.currentItem === item else { return }
                 self.currentTime = self.sanitizedTime(time.seconds)
                 self.duration = self.sanitizedDuration(self.player?.currentItem?.duration.seconds ?? self.duration)
                 self.savePlaybackState()
@@ -230,28 +302,19 @@ final class AudioPlayer: ObservableObject {
     }
 
     private func pause() {
+        cancelSelection()
         player?.pause()
         isPlaying = false
         updateNowPlaying()
     }
 
-    private func nextAfterFinish() {
-        guard currentIndex + 1 < queue.count else {
-            isPlaying = false
-            updateNowPlaying()
-            return
-        }
-        if let currentTrack {
-            history.append(currentTrack)
-        }
-        currentIndex += 1
-        playCurrent(autoPlay: true)
-    }
-
     private func setupRemoteCommands() {
         let center = MPRemoteCommandCenter.shared()
         center.playCommand.addTarget { [weak self] _ in
-            Task { @MainActor in self?.play() }
+            Task { @MainActor in
+                self?.cancelSelection()
+                self?.play()
+            }
             return .success
         }
         center.pauseCommand.addTarget { [weak self] _ in
@@ -276,37 +339,33 @@ final class AudioPlayer: ObservableObject {
     }
 
     private func prepareForPlayback(_ track: Track) -> Bool {
-        guard FileManager.default.fileExists(atPath: track.url.path) else {
-            failPlayback("この曲が見つかりません。iCloud Driveの同期状態を確認するか、フォルダを選び直してください。")
-            return false
+        switch TrackAvailability.check(track.url) {
+        case .ready:
+            return true
+        case .downloading:
+            requestDownload(track)
+        case .unavailable:
+            errorMessage = String(localized: "Couldn’t open this track. Check its location and iCloud Drive status.")
         }
+        return false
+    }
 
+    private func requestDownload(_ track: Track) {
         do {
-            let values = try track.url.resourceValues(forKeys: [
-                .isUbiquitousItemKey,
-                .ubiquitousItemDownloadingStatusKey
-            ])
-            if values.isUbiquitousItem == true,
-               values.ubiquitousItemDownloadingStatus != .current {
-                try? FileManager.default.startDownloadingUbiquitousItem(at: track.url)
-                failPlayback("この曲はまだiCloudからダウンロード中です。少し待ってからもう一度再生してください。")
-                return false
-            }
+            try FileManager.default.startDownloadingUbiquitousItem(at: track.url)
+            errorMessage = String(localized: "Downloading “\(track.title)” from iCloud. Try playing it again when the download finishes.")
         } catch {
-            failPlayback("この曲を開けませんでした。ファイルの場所やiCloud Driveの状態を確認してください。")
-            return false
+            errorMessage = String(localized: "Couldn’t start the download. Check your connection and iCloud Drive status.")
         }
-
-        return true
     }
 
     private func handlePlaybackFailure(notification: Notification) {
         pause()
         let error = notification.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error
         if let error {
-            failPlayback("再生を続けられませんでした: \(error.localizedDescription)")
+            failPlayback(String(localized: "Try another track or check whether this one opens in Files.\n\n\(error.localizedDescription)"))
         } else {
-            failPlayback("再生を続けられませんでした。別の曲を選んでください。")
+            failPlayback(String(localized: "Playback stopped. Choose another track."))
         }
     }
 
