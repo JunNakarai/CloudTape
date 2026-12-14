@@ -110,6 +110,7 @@ struct LibraryView: View {
             }
             .navigationTitle(isSearchPresented ? "" : "CloudTape")
             .navigationBarTitleDisplayMode(isSearchPresented ? .inline : .large)
+            .toolbar(isSearchPresented ? .hidden : .automatic, for: .navigationBar)
             .fileImporter(
                 isPresented: $isImportingFolder,
                 allowedContentTypes: [.folder],
@@ -217,8 +218,14 @@ struct LibraryView: View {
             }
             .listStyle(.plain)
             .safeAreaInset(edge: .top, spacing: 0) {
-                if showFavoriteHint {
-                    favoriteHint
+                VStack(spacing: 0) {
+                    if isSearchPresented {
+                        // The search overlay replaces the navigation bar.
+                        Color.clear.frame(height: 58).allowsHitTesting(false)
+                    }
+                    if showFavoriteHint {
+                        favoriteHint
+                    }
                 }
             }
             .safeAreaPadding(.bottom, reserveControls ? 12 : contentBottomPadding)
