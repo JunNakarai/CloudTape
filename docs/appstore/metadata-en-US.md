@@ -4,31 +4,24 @@
 CloudTape
 
 ## Subtitle
-Music from iCloud Drive
+Shuffle your music in one tap
 
 ## Promotional Text
-Play your own music from iCloud Drive in a calm, minimal player built for simple shuffle listening.
+Let CloudTape pick the first track. Choose your folder once, then tap Shuffle whenever you want to listen.
 
 ## Keywords
-music,player,icloud,drive,audio,library,shuffle,files,offline,personal
+player,files,audio,mp3,m4a,flac,library,favorites,random,folder,local
 
 ## Description
-CloudTape is a minimal music player for your own audio files in iCloud Drive.
+Shuffle your own music from iCloud Drive, starting with the very first track. No subscription or sign-up required.
 
-Choose a folder, press play, and listen. CloudTape focuses on fast access, natural shuffle playback, and a calm interface that stays out of the way.
+Choose a music folder in Files the first time you open CloudTape. Next time, just tap Shuffle. You don’t have to pick a song first or switch modes after playback starts.
 
-It is designed for people who already have music files and want a simple personal listening space without accounts, ads, tracking, social features, or recommendation algorithms.
+- Mark favorites with a heart. CloudTape shuffles those tracks first, then plays the rest in random order.
+- Search by title, artist, or album and shuffle just the results.
+- Keep listening in the background and control playback from the Lock Screen.
 
-Features:
-- Play audio files from iCloud Drive or the Files app
-- Start shuffle playback quickly
-- Browse and search your selected folder
-- Continue playback in the background
-- Use Lock Screen, Control Center, and headphone controls
-- Enjoy a lightweight mini player and spacious Now Playing view
-- Keep your music local and private
-
-CloudTape is intentionally simple. It is not a streaming service, playlist platform, or music management system. It is a quiet place to play the music files you already own.
+Bring your own audio files. Tracks stored in iCloud may take time to download. In-app purchases are optional tips for the developer.
 
 ## Support URL
 https://junnakarai.github.io/CloudTape/support.html
@@ -38,3 +31,6 @@ https://junnakarai.github.io/CloudTape/privacy-policy.html
 
 ## Marketing URL
 https://junnakarai.github.io/CloudTape/
+
+## What’s New
+Shuffle your search results. The player now minimizes when you search, and playback controls stay in place even with long song titles. We’ve also improved how CloudTape reopens your music folder.

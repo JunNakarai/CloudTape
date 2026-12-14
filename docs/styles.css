@@ -272,6 +272,10 @@ h3 {
   gap: 18px;
 }
 
+.screenshot-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .feature-card {
   min-height: 210px;
   border: 1px solid var(--line);
