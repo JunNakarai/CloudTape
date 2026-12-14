@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="CloudTape is a lightweight iOS music player for owned audio files stored in iCloud Drive or the Files app.">
+  <meta name="description" content="Shuffle your own music from iCloud Drive in one tap. Choose your folder once. No subscription required.">
   <title>CloudTape - iCloud Drive Music Player</title>
   <link rel="icon" href="assets/app-icon.png">
   <link rel="apple-touch-icon" href="assets/app-icon.png">
-  <link rel="stylesheet" href="styles.css?v=20260531-screenshots">
+  <link rel="stylesheet" href="styles.css?v=20261214">
 </head>
 <body>
   <header class="site-header">
@@ -33,20 +33,17 @@
         <img class="app-icon" src="assets/app-icon.png" alt="CloudTape app icon">
         <p class="eyebrow" data-i18n="home.eyebrow">iCloud Drive music player</p>
         <h1>CloudTape</h1>
-        <p class="tagline" data-i18n="home.tagline">A simple iOS player for the music files you already own.</p>
-        <p class="intro" data-i18n="home.intro">
-          CloudTape plays audio from iCloud Drive and the Files app with a native,
-          fast, and private iOS experience. It is made for personal music libraries,
-          not subscriptions, feeds, or recommendation systems.
-        </p>
+        <p class="tagline" data-i18n="home.tagline">One tap. Shuffle from the first track.</p>
+        <p class="intro" data-i18n="home.intro">Choose your music folder in iCloud Drive or Files once. Next time, open CloudTape and tap Shuffle. No subscription, sign-up or ads.</p>
         <div class="button-row" aria-label="Project links">
-          <a class="button primary" href="support.html" data-i18n="nav.support">Support</a>
+          <a class="button primary" href="https://apps.apple.com/app/id6770509865" data-i18n="nav.download">View on the App Store</a>
+          <a class="button secondary" href="support.html" data-i18n="nav.support">Support</a>
           <a class="button secondary" href="privacy-policy.html" data-i18n="nav.privacyPolicy">Privacy Policy</a>
         </div>
       </div>
 
       <div class="phone-preview" aria-label="CloudTape screenshot">
-        <img src="screenshots/iphone-03-full-player.png" alt="CloudTape full player screen">
+        <img data-screen="5" src="assets/screens/en/5.png" alt="Expanded player" data-ja="拡大したプレーヤー">
       </div>
     </section>
 
@@ -57,16 +54,16 @@
       </div>
       <div class="feature-grid">
         <article class="feature-card">
-          <h3 data-i18n="home.feature1Title">iCloud Drive first</h3>
-          <p data-i18n="home.feature1Body">Choose a folder from iCloud Drive or Files and keep your music where you already manage it.</p>
+          <h3 data-i18n="home.feature1Title">Your own music</h3>
+          <p data-i18n="home.feature1Body">Choose your music folder in Files. Tracks in iCloud Drive may take a moment to download.</p>
         </article>
         <article class="feature-card">
-          <h3 data-i18n="home.feature2Title">Native playback</h3>
-          <p data-i18n="home.feature2Body">Uses iOS media controls, background audio, lock screen controls, and a focused SwiftUI interface.</p>
+          <h3 data-i18n="home.feature2Title">Favorites first</h3>
+          <p data-i18n="home.feature2Body">Tap the heart on a song. Shuffle plays your favorites in random order before moving on to the rest.</p>
         </article>
         <article class="feature-card">
-          <h3 data-i18n="home.feature3Title">Fast and quiet</h3>
-          <p data-i18n="home.feature3Body">No accounts, no analytics, no ads, and no heavy web stack. Just your files and playback controls.</p>
+          <h3 data-i18n="home.feature3Title">Keep listening</h3>
+          <p data-i18n="home.feature3Body">Playback continues in the background. Pause or skip a track from the Lock Screen.</p>
         </article>
       </div>
     </section>
@@ -77,12 +74,10 @@
         <h2 data-i18n="home.screenshotsTitle">Real screenshots from the demo library.</h2>
       </div>
       <div class="screenshot-grid">
-        <img src="screenshots/iphone-01-library.png" alt="CloudTape library screen">
-        <img src="screenshots/iphone-02-mini-player.png" alt="CloudTape mini player screen" loading="lazy">
-        <img src="screenshots/iphone-03-full-player.png" alt="CloudTape full player screen" loading="lazy">
-        <img src="screenshots/iphone-04-search.png" alt="CloudTape search screen" loading="lazy">
-        <img src="screenshots/iphone-05-empty-state.png" alt="CloudTape empty library screen" loading="lazy">
-        <img src="screenshots/iphone-06-dark-mode.png" alt="CloudTape dark mode player screen" loading="lazy">
+        <img data-screen="1" src="assets/screens/en/1.png" alt="Music library and Shuffle button" data-ja="曲一覧とランダム再生ボタン" loading="lazy">
+        <img data-screen="2" src="assets/screens/en/2.png" alt="Mini player" data-ja="ミニプレーヤー" loading="lazy">
+        <img data-screen="3" src="assets/screens/en/3.png" alt="Choose a folder or try sample audio" data-ja="フォルダの選択とサンプル曲の試聴" loading="lazy">
+        <img data-screen="4" src="assets/screens/en/4.png" alt="Favorites at the top of the library" data-ja="一覧の先頭に並ぶお気に入り曲" loading="lazy">
       </div>
     </section>
 
@@ -100,6 +95,6 @@
     <span>CloudTape</span>
     <span data-i18n="footer.tagline">Made for owned music libraries.</span>
   </footer>
-  <script src="i18n.js?v=20260531-screenshots"></script>
+  <script src="i18n.js?v=20261214"></script>
 </body>
 </html>

@@ -4,23 +4,26 @@
   const translations = {
     en: {
       "meta.title": "CloudTape - iCloud Drive Music Player",
-      "meta.description": "CloudTape is a lightweight iOS music player for owned audio files stored in iCloud Drive or the Files app.",
+      "meta.description": "Shuffle your own music from iCloud Drive in one tap. Choose your folder once. No subscription required.",
+      "nav.download": "View on the App Store",
+      "support.favorites": "Does the same song always play first?",
+      "support.order": "Shuffle plays favorites in random order first, then the remaining tracks. If only one track has a heart, it starts first when available. Tap the heart again to remove it from favorites.",
       "nav.home": "Home",
       "nav.privacy": "Privacy",
       "nav.privacyPolicy": "Privacy Policy",
       "nav.support": "Support",
       "footer.tagline": "Made for owned music libraries.",
       "home.eyebrow": "iCloud Drive music player",
-      "home.tagline": "A simple iOS player for the music files you already own.",
-      "home.intro": "CloudTape plays audio from iCloud Drive and the Files app with a native, fast, and private iOS experience. It is made for personal music libraries, not subscriptions, feeds, or recommendation systems.",
+      "home.tagline": "One tap. Shuffle from the first track.",
+      "home.intro": "Choose your music folder in iCloud Drive or Files once. Next time, open CloudTape and tap Shuffle. No subscription, sign-up or ads.",
       "home.featuresEyebrow": "Features",
       "home.featuresTitle": "Built for a personal library.",
-      "home.feature1Title": "iCloud Drive first",
-      "home.feature1Body": "Choose a folder from iCloud Drive or Files and keep your music where you already manage it.",
-      "home.feature2Title": "Native playback",
-      "home.feature2Body": "Uses iOS media controls, background audio, lock screen controls, and a focused SwiftUI interface.",
-      "home.feature3Title": "Fast and quiet",
-      "home.feature3Body": "No accounts, no analytics, no ads, and no heavy web stack. Just your files and playback controls.",
+      "home.feature1Title": "Your own music",
+      "home.feature1Body": "Choose your music folder in Files. Tracks in iCloud Drive may take a moment to download.",
+      "home.feature2Title": "Favorites first",
+      "home.feature2Body": "Tap the heart on a song. Shuffle plays your favorites in random order before moving on to the rest.",
+      "home.feature3Title": "Keep listening",
+      "home.feature3Body": "Playback continues in the background. Pause or skip a track from the Lock Screen.",
       "home.screenshotsEyebrow": "Screenshots",
       "home.screenshotsTitle": "Real screenshots from the demo library.",
       "home.linksTitle": "Links",
@@ -38,34 +41,37 @@
       "privacy.supportPage": "Support page",
       "privacy.contactSuffix": "for contact details.",
       "support.title": "Support",
-      "support.intro": "CloudTape is a lightweight iOS player for owned music files stored in iCloud Drive or the Files app.",
+      "support.intro": "Choose a folder containing your music in Files. Next time, open CloudTape and tap Shuffle to start listening.",
       "support.checksTitle": "Common Checks",
       "support.check1": "Confirm the selected folder is available in iCloud Drive or Files.",
-      "support.check2": "Wait for iCloud files to download locally before playback.",
+      "support.check2": "If a track is still in iCloud, download it in Files and try again. You may need an internet connection.",
       "support.check3": "If folder access stops working, choose the folder again in the app.",
       "support.check4": "Make sure the file format is supported by iOS playback.",
       "support.contactTitle": "Contact",
-      "support.contactBody": "For support, open an issue in the GitHub repository or use the support link listed on the App Store page."
+      "support.contactBody": "Open an issue on GitHub and include your iOS version and the steps to reproduce the problem. Issues are public. Leave out personal information, file paths and private audio."
     },
     ja: {
       "meta.title": "CloudTape - iCloud Drive 音楽プレイヤー",
-      "meta.description": "CloudTape は、iCloud Drive や Files アプリにある自分の音源を再生する軽量な iOS 音楽プレイヤーです。",
+      "meta.description": "iCloud Driveにある自分の音楽を、ひと押しで最初の曲からシャッフル。初回にフォルダを選ぶだけ。サブスクは不要です。",
+      "nav.download": "App Storeで見る",
+      "support.favorites": "毎回同じ曲から始まるときは",
+      "support.order": "ランダム再生では、お気に入りを先にシャッフルしてから残りの曲に移ります。ハートが1曲だけなら、再生できる限りその曲から始まります。ハートをもう一度押すと解除できます。",
       "nav.home": "ホーム",
       "nav.privacy": "プライバシー",
       "nav.privacyPolicy": "プライバシーポリシー",
       "nav.support": "サポート",
       "footer.tagline": "自分の音源を持つ人のための音楽プレイヤー。",
       "home.eyebrow": "iCloud Drive 音楽プレイヤー",
-      "home.tagline": "自分の音源を、iPhone でシンプルに。",
-      "home.intro": "CloudTape は、iCloud Drive や Files アプリに保存した音楽ファイルを、軽く、速く、プライベートに再生する iOS プレイヤーです。サブスクやおすすめではなく、手元の音楽ライブラリを大切にしたい人のために作られています。",
+      "home.tagline": "ひと押しで、最初の曲からランダム再生。",
+      "home.intro": "iCloud Driveや「ファイル」にある音楽フォルダを初回に選ぶだけ。次からはアプリを開いてひと押し。サブスクもアカウント登録も不要です。",
       "home.featuresEyebrow": "特徴",
       "home.featuresTitle": "個人の音楽ライブラリに寄り添う設計。",
-      "home.feature1Title": "iCloud Drive から再生",
-      "home.feature1Body": "iCloud Drive や Files のフォルダを選ぶだけ。普段管理している場所のまま音楽を扱えます。",
-      "home.feature2Title": "Native iOS 体験",
-      "home.feature2Body": "バックグラウンド再生、ロック画面、Control Center に対応。SwiftUI らしい自然な操作感です。",
-      "home.feature3Title": "軽く、静かに",
-      "home.feature3Body": "アカウント、広告、分析、重い Web 依存はありません。自分のファイルと再生操作だけに集中できます。",
+      "home.feature1Title": "手持ちの曲をそのまま",
+      "home.feature1Body": "「ファイル」で音楽フォルダを選びます。iCloud Driveの曲はダウンロードに時間がかかることがあります。",
+      "home.feature2Title": "お気に入りから再生",
+      "home.feature2Body": "曲のハートをタップしておくと、お気に入りをランダムに一巡してから残りの曲を再生します。",
+      "home.feature3Title": "画面を閉じても",
+      "home.feature3Body": "バックグラウンドでも再生が続きます。一時停止や曲送りはロック画面から操作できます。",
       "home.screenshotsEyebrow": "スクリーンショット",
       "home.screenshotsTitle": "デモライブラリで撮影した実画面。",
       "home.linksTitle": "リンク",
@@ -83,14 +89,14 @@
       "privacy.supportPage": "サポートページ",
       "privacy.contactSuffix": "をご確認ください。",
       "support.title": "サポート",
-      "support.intro": "CloudTape は、iCloud Drive や Files アプリにある自分の音源を再生する軽量な iOS プレイヤーです。",
+      "support.intro": "初回は「ファイル」から曲の入ったフォルダを選びます。次からはCloudTapeを開いて、ランダム再生ボタンをひと押ししてください。",
       "support.checksTitle": "よくある確認項目",
       "support.check1": "選択したフォルダが iCloud Drive または Files で利用可能か確認してください。",
-      "support.check2": "iCloud 上のファイルは、再生前に端末へダウンロードされるまで待ってください。",
+      "support.check2": "iCloudの曲が再生できないときは、通信環境を確認し、「ファイル」で端末にダウンロードしてからもう一度お試しください。",
       "support.check3": "フォルダにアクセスできなくなった場合は、アプリ内でもう一度フォルダを選び直してください。",
       "support.check4": "音声ファイル形式が iOS の再生に対応しているか確認してください。",
       "support.contactTitle": "連絡先",
-      "support.contactBody": "サポートが必要な場合は、GitHub リポジトリで issue を作成するか、App Store に掲載されているサポートリンクから連絡してください。"
+      "support.contactBody": "GitHubのIssueにiOSのバージョンと再現手順をお知らせください。投稿は公開されるため、個人情報、ファイルパス、私的な音源は載せないでください。"
     }
   };
 
@@ -112,6 +118,11 @@
   function setLanguage(language) {
     const dictionary = translations[language] || translations.en;
     document.documentElement.lang = language;
+    document.querySelectorAll("[data-screen]").forEach((image) => {
+      image.dataset.en ||= image.alt;
+      image.alt = image.dataset[language];
+      image.src = `assets/screens/${language}/${image.dataset.screen}.png`;
+    });
 
     document.querySelectorAll("[data-i18n]").forEach((element) => {
       const key = element.getAttribute("data-i18n");
