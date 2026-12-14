@@ -3,7 +3,6 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(AppSettingsKey.restoreLastPlayback) private var restoreLastPlayback = false
-    @AppStorage(AppSettingsKey.rescanLibraryOnLaunch) private var rescanLibraryOnLaunch = true
     @AppStorage(AppSettingsKey.theme) private var themeRawValue = AppTheme.system.rawValue
 
     private var appVersion: String {
@@ -16,7 +15,7 @@ struct SettingsView: View {
         case let (version?, _) where !version.isEmpty:
             return version
         default:
-            return "Unknown"
+            return String(localized: "Unknown")
         }
     }
 
@@ -31,23 +30,23 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("再生") {
-                    Toggle("前回の再生位置を復元", isOn: $restoreLastPlayback)
+                Section {
+                    Toggle(String(localized: "Resume Last Playback Position"), isOn: $restoreLastPlayback)
+                } header: {
+                    Text("Playback")
+                } footer: {
+                    Text("Resume from where you left off the next time you open CloudTape. Playback starts when you tap Play.")
                 }
 
-                Section("ライブラリ") {
-                    Toggle("起動時にライブラリを再スキャン", isOn: $rescanLibraryOnLaunch)
-                }
-
-                Section("表示") {
-                    Picker("テーマ", selection: selectedTheme) {
+                Section(String(localized: "Appearance")) {
+                    Picker(String(localized: "Theme"), selection: selectedTheme) {
                         ForEach(AppTheme.allCases) { theme in
                             Text(theme.title).tag(theme)
                         }
                     }
                 }
 
-                Section("その他") {
+                Section(String(localized: "About")) {
                     LabeledContent("App Version", value: appVersion)
 
                     NavigationLink("OSS Licenses") {
@@ -57,11 +56,11 @@ struct SettingsView: View {
                     Link("Privacy Policy", destination: URL(string: "https://junnakarai.github.io/CloudTape/privacy-policy.html")!)
                 }
             }
-            .navigationTitle("設定")
+            .navigationTitle(String(localized: "Settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("完了") {
+                    Button(String(localized: "Done")) {
                         dismiss()
                     }
                 }

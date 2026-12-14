@@ -68,6 +68,40 @@ final class PlaybackQueueBuilderTests: XCTestCase {
         XCTAssertEqual(queue, [tracks[3], tracks[1], tracks[0], tracks[2]])
     }
 
+    func testUnavailableFavoritesYieldToNextPlayableFavoriteBeforeOtherTracks() {
+        let tracks = makeTracks(count: 4)
+        let queue = PlaybackQueueBuilder.queue(
+            for: tracks, startingAt: tracks[0], mode: .shuffled,
+            favoritePaths: [tracks[0].url.path, tracks[2].url.path], shuffle: { $0 }
+        )
+        let choice = AudioPlayer.playableIndex(in: queue, from: 0) { url in
+            url == tracks[0].url ? .downloading : .ready
+        }
+        XCTAssertEqual(choice.ready.map { queue[$0] }, tracks[2])
+        XCTAssertEqual(choice.pending, 0)
+    }
+
+    func testAdvanceSkipsUnplayableSongsWithoutReplayingEarlierTracks() {
+        let tracks = makeTracks(count: 4)
+        let choice = AudioPlayer.playableIndex(in: tracks, from: 1) { url in
+            if url == tracks[1].url { return .unavailable }
+            if url == tracks[2].url { return .downloading }
+            return .ready
+        }
+        XCTAssertEqual(choice.ready, 3)
+        XCTAssertEqual(choice.pending, 2)
+    }
+
+    func testNoPlayableSongDistinguishesPendingFromMissing() {
+        let tracks = makeTracks(count: 3)
+        let pending = AudioPlayer.playableIndex(in: tracks, from: 0) { _ in .downloading }
+        XCTAssertNil(pending.ready)
+        XCTAssertEqual(pending.pending, 0)
+        let missing = AudioPlayer.playableIndex(in: tracks, from: 0) { _ in .unavailable }
+        XCTAssertNil(missing.ready)
+        XCTAssertNil(missing.pending)
+    }
+
     private func makeTracks(count: Int) -> [Track] {
         (0..<count).map { index in
             let url = URL(fileURLWithPath: "/tmp/CloudTape/Track-\(index).mp3")

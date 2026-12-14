@@ -2,7 +2,6 @@ import SwiftUI
 
 enum AppSettingsKey {
     static let restoreLastPlayback = "restoreLastPlayback"
-    static let rescanLibraryOnLaunch = "rescanLibraryOnLaunch"
     static let theme = "theme"
     static let librarySortOrder = "librarySortOrder"
 }
@@ -17,11 +16,11 @@ enum AppTheme: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .system:
-            return "自動"
+            return String(localized: "System")
         case .light:
-            return "ライト固定"
+            return String(localized: "Light")
         case .dark:
-            return "ダーク固定"
+            return String(localized: "Dark")
         }
     }
 

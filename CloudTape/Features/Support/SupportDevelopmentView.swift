@@ -10,10 +10,10 @@ struct SupportDevelopmentView: View {
             Form {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("☕ コーヒー1杯分で応援")
+                        Text(String(localized: "☕ Buy Me a Coffee"))
                             .font(.headline)
 
-                        Text("CloudTape の開発継続を応援できます。")
+                        Text(String(localized: "Help support the development of CloudTape."))
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 4)
@@ -21,7 +21,7 @@ struct SupportDevelopmentView: View {
                     if store.isLoading {
                         HStack {
                             ProgressView()
-                            Text("価格を確認しています")
+                            Text(String(localized: "Checking price"))
                                 .foregroundStyle(.secondary)
                         }
                     } else if let product = store.product {
@@ -33,7 +33,7 @@ struct SupportDevelopmentView: View {
                             HStack {
                                 Text(product.displayPrice)
                                 Spacer()
-                                Text("応援する")
+                                Text(String(localized: "Support"))
                             }
                         }
                         .disabled(store.isPurchasing)
@@ -43,14 +43,14 @@ struct SupportDevelopmentView: View {
                                 await store.loadProduct()
                             }
                         } label: {
-                            Text("もう一度読み込む")
+                            Text(String(localized: "Try Again"))
                         }
                     }
 
                     if store.isPurchasing {
                         HStack {
                             ProgressView()
-                            Text("購入を処理しています")
+                            Text(String(localized: "Processing purchase"))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -67,14 +67,14 @@ struct SupportDevelopmentView: View {
                             .foregroundStyle(.secondary)
                     }
                 } footer: {
-                    Text("購入しても追加機能は解放されません。CloudTape はこれまでどおりすべての基本機能を利用できます。")
+                    Text(String(localized: "This optional purchase does not unlock extra features. All core features remain available to everyone."))
                 }
             }
-            .navigationTitle("開発を応援する")
+            .navigationTitle(String(localized: "Leave a Tip"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("完了") {
+                    Button(String(localized: "Done")) {
                         dismiss()
                     }
                 }

@@ -6,7 +6,10 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -31,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           RUNTIME_ID="$(xcrun simctl list runtimes available |
-            awk '/iOS/ { runtime=$NF } END { if (runtime != "") print runtime }')"
+            awk '/^iOS 26[.]2 / { runtime=$NF } END { if (runtime != "") print runtime }')"
           DEVICE_TYPE_ID="$(xcrun simctl list devicetypes |
             awk -F'[()]' '
               /iPhone/ { fallback=$2 }
@@ -45,13 +48,19 @@ jobs:
           fi
 
           DEVICE_ID="$(xcrun simctl create CloudTape-CI "$DEVICE_TYPE_ID" "$RUNTIME_ID")"
-          xcrun simctl boot "$DEVICE_ID" || true
-          sleep 15
+          xcrun simctl bootstatus "$DEVICE_ID" -b
 
-          xcodebuild \
-            -project CloudTape.xcodeproj \
-            -scheme CloudTape \
-            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
-            -destination-timeout 120 \
-            -derivedDataPath "$RUNNER_TEMP/cloudtape-test-derived" \
-            test
+          # StoreKit tests share a local catalog. Check it before exercising purchases.
+          test_args=(
+            -project CloudTape.xcodeproj -scheme CloudTape
+            -destination "platform=iOS Simulator,id=$DEVICE_ID"
+            -destination-timeout 120
+            -derivedDataPath "$RUNNER_TEMP/cloudtape-test-derived"
+            -parallel-testing-enabled NO
+            -test-timeouts-enabled YES
+            -default-test-execution-time-allowance 60
+            -maximum-test-execution-time-allowance 60
+          )
+          xcodebuild "${test_args[@]}" \
+            -only-testing:CloudTapeTests/SupportDevelopmentStoreTests/testLocalConfigurationCatalog test
+          xcodebuild "${test_args[@]}" test

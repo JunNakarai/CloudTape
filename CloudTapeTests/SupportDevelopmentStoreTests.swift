@@ -26,6 +26,7 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         let transaction = try await session.buyProduct(identifier: SupportDevelopmentStore.coffeeSmallProductID, options: [])
         XCTAssertEqual(transaction.productID, SupportDevelopmentStore.coffeeSmallProductID)
         XCTAssertEqual(transaction.environment, .xcode)
+        await transaction.finish()
         let products = try await Product.products(for: SupportDevelopmentStore.productIDs)
         XCTAssertEqual(products.count, 1)
     }
@@ -35,7 +36,7 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         await store.loadProduct()
         XCTAssertNil(store.product)
         XCTAssertFalse(store.isLoading)
-        XCTAssertTrue(store.errorMessage?.contains("もう一度") == true)
+        XCTAssertTrue(store.errorMessage?.contains(String(localized: "Support is currently unavailable. Please try again later.")) == true)
         XCTAssertFalse(store.errorMessage?.contains("App Store Connect") == true)
     }
 
@@ -89,7 +90,7 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         _ = await (first, second)
         XCTAssertEqual(purchases, 1)
         XCTAssertNil(store.errorMessage)
-        XCTAssertTrue(store.statusMessage?.contains("キャンセル") == true)
+        XCTAssertTrue(store.statusMessage?.contains(String(localized: "Purchase canceled.")) == true)
     }
 
     func testRestrictedPaymentsDoNotLoadOrPurchase() async {
@@ -101,7 +102,7 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         await store.purchaseCoffeeSupport()
         XCTAssertEqual(requests, 0)
         XCTAssertFalse(store.isPurchasing)
-        XCTAssertTrue(store.errorMessage?.contains("購入制限") == true)
+        XCTAssertTrue(store.errorMessage?.contains(String(localized: "In-app purchases are disabled. Check purchase restrictions in Screen Time.")) == true)
     }
 
     func testLocalStoreKitPurchaseFinishesTransaction() async {
@@ -110,13 +111,13 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         XCTAssertEqual(store.product?.id, SupportDevelopmentStore.coffeeSmallProductID)
         XCTAssertFalse(store.product?.displayPrice.isEmpty ?? true)
         await store.purchaseCoffeeSupport()
-        XCTAssertEqual(store.message, "ありがとうございます")
+        XCTAssertEqual(store.message, String(localized: "Thank you!"))
         XCTAssertNil(store.errorMessage)
         XCTAssertFalse(store.isPurchasing)
         await assertNoUnfinishedSupportTransaction()
     }
 
-    func testLocalStoreKitFailureCanBeRetried() async throws {
+    func testLocalStoreKitNetworkFailureShowsError() async throws {
         let store = SupportDevelopmentStore(paymentsAllowed: { true }, observeTransactions: false)
         await store.loadProduct()
         try await session.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .purchase)
@@ -124,9 +125,31 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         XCTAssertNotNil(store.errorMessage)
         XCTAssertNil(store.message)
         XCTAssertFalse(store.isPurchasing)
-        try await session.setSimulatedError(nil, forAPI: .purchase)
+    }
+
+    func testLocalStoreKitFailureCanBeRetried() async {
+        // Avoid changing the simulator-wide StoreKit override between two purchases.
+        var attempts = 0
+        let store = SupportDevelopmentStore(
+            purchaseProduct: { product in
+                attempts += 1
+                if attempts == 1 {
+                    throw StoreKitError.networkError(URLError(.notConnectedToInternet))
+                }
+                return try await product.purchase()
+            },
+            paymentsAllowed: { true },
+            observeTransactions: false
+        )
+        await store.loadProduct()
         await store.purchaseCoffeeSupport()
-        XCTAssertEqual(store.message, "ありがとうございます")
+        XCTAssertEqual(attempts, 1)
+        XCTAssertNotNil(store.errorMessage)
+        XCTAssertNil(store.message)
+        XCTAssertFalse(store.isPurchasing)
+        await store.purchaseCoffeeSupport()
+        XCTAssertEqual(attempts, 2)
+        XCTAssertEqual(store.message, String(localized: "Thank you!"))
         XCTAssertNil(store.errorMessage)
         await assertNoUnfinishedSupportTransaction()
     }
@@ -138,7 +161,7 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         await store.purchaseCoffeeSupport()
         XCTAssertNil(store.errorMessage)
         XCTAssertNil(store.message)
-        XCTAssertTrue(store.statusMessage?.contains("キャンセル") == true)
+        XCTAssertTrue(store.statusMessage?.contains(String(localized: "Purchase canceled.")) == true)
         XCTAssertFalse(store.isPurchasing)
     }
 
@@ -148,7 +171,7 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         try await session.setSimulatedError(.verification(.invalidSignature), forAPI: .verification)
         await store.purchaseCoffeeSupport()
         XCTAssertNil(store.message)
-        XCTAssertTrue(store.errorMessage?.contains("検証") == true)
+        XCTAssertTrue(store.errorMessage?.contains(String(localized: "Couldn’t verify the App Store transaction.")) == true)
         var unfinished = false
         for await verification in Transaction.unfinished {
             switch verification {
@@ -170,21 +193,31 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         defer { subscription.cancel() }
         await store.purchaseCoffeeSupport()
         XCTAssertNil(store.message)
-        XCTAssertTrue(store.statusMessage?.contains("保留中") == true)
+        XCTAssertTrue(store.statusMessage?.contains(String(localized: "Purchase pending. The App Store will notify you when it’s complete.")) == true)
         let pending = try XCTUnwrap(session.allTransactions().first(where: { $0.state == .deferred }))
         try session.approveAskToBuyTransaction(identifier: pending.identifier)
         await fulfillment(of: [completion], timeout: 10)
-        XCTAssertEqual(store.message, "ありがとうございます")
+        XCTAssertEqual(store.message, String(localized: "Thank you!"))
         XCTAssertNil(store.statusMessage)
         XCTAssertNil(store.errorMessage)
         await assertNoUnfinishedSupportTransaction()
     }
 
     private func assertNoUnfinishedSupportTransaction() async {
-        for await verification in Transaction.unfinished {
-            if case .verified(let transaction) = verification {
-                XCTAssertNotEqual(transaction.productID, SupportDevelopmentStore.coffeeSmallProductID)
+        // StoreKit can publish the updated unfinished sequence after finish() returns.
+        let deadline = ContinuousClock.now + .seconds(3)
+        repeat {
+            var pending = false
+            for await verification in Transaction.unfinished {
+                if case .verified(let transaction) = verification,
+                   transaction.productID == SupportDevelopmentStore.coffeeSmallProductID {
+                    pending = true
+                    break
+                }
             }
-        }
+            if !pending { return }
+            try? await Task.sleep(for: .milliseconds(100))
+        } while ContinuousClock.now < deadline
+        XCTFail("A verified support transaction remained unfinished")
     }
 }

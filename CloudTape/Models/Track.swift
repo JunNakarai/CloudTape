@@ -28,6 +28,13 @@ struct Track: Identifiable, Equatable {
         )
     }
 
+    func matchesSearch(_ query: String) -> Bool {
+        title.localizedCaseInsensitiveContains(query)
+            || subtitle.localizedCaseInsensitiveContains(query)
+            || artist?.localizedCaseInsensitiveContains(query) == true
+            || album?.localizedCaseInsensitiveContains(query) == true
+    }
+
     func withMetadata(
         title: String?,
         artist: String?,
