@@ -117,7 +117,7 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         await assertNoUnfinishedSupportTransaction()
     }
 
-    func testLocalStoreKitFailureCanBeRetried() async throws {
+    func testLocalStoreKitNetworkFailureShowsError() async throws {
         let store = SupportDevelopmentStore(paymentsAllowed: { true }, observeTransactions: false)
         await store.loadProduct()
         try await session.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .purchase)
@@ -125,8 +125,30 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         XCTAssertNotNil(store.errorMessage)
         XCTAssertNil(store.message)
         XCTAssertFalse(store.isPurchasing)
-        try await session.setSimulatedError(nil, forAPI: .purchase)
+    }
+
+    func testLocalStoreKitFailureCanBeRetried() async {
+        // Avoid changing the simulator-wide StoreKit override between two purchases.
+        var attempts = 0
+        let store = SupportDevelopmentStore(
+            purchaseProduct: { product in
+                attempts += 1
+                if attempts == 1 {
+                    throw StoreKitError.networkError(URLError(.notConnectedToInternet))
+                }
+                return try await product.purchase()
+            },
+            paymentsAllowed: { true },
+            observeTransactions: false
+        )
+        await store.loadProduct()
         await store.purchaseCoffeeSupport()
+        XCTAssertEqual(attempts, 1)
+        XCTAssertNotNil(store.errorMessage)
+        XCTAssertNil(store.message)
+        XCTAssertFalse(store.isPurchasing)
+        await store.purchaseCoffeeSupport()
+        XCTAssertEqual(attempts, 2)
         XCTAssertEqual(store.message, "ありがとうございます")
         XCTAssertNil(store.errorMessage)
         await assertNoUnfinishedSupportTransaction()
