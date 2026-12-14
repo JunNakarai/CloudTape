@@ -1,6 +1,24 @@
 import Foundation
 import UniformTypeIdentifiers
 
+enum TrackAvailability {
+    case ready, downloading, unavailable
+
+    static func check(_ url: URL) -> Self {
+        // The directory enumerator may have cached a pre-download resource value.
+        var freshURL = url
+        freshURL.removeAllCachedResourceValues()
+        guard let values = try? freshURL.resourceValues(forKeys: [
+            .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey
+        ]) else { return .unavailable }
+        if values.isUbiquitousItem == true, values.ubiquitousItemDownloadingStatus == .notDownloaded {
+            return .downloading
+        }
+        // A downloaded but not yet current version can still play offline.
+        return FileManager.default.isReadableFile(atPath: freshURL.path) ? .ready : .unavailable
+    }
+}
+
 @MainActor
 final class MusicLibrary: ObservableObject {
     @Published private(set) var folderURL: URL?
@@ -38,7 +56,7 @@ final class MusicLibrary: ObservableObject {
             }
             loadFolder(url)
         } catch {
-            updateError("前回のフォルダを開けませんでした。もう一度選択してください。")
+            updateError(String(localized: "Choose your music folder again to restore access."))
         }
     }
 
@@ -68,32 +86,44 @@ final class MusicLibrary: ObservableObject {
 
                 let datesAdded = dateAddedStore.datesAdded(for: scan.urls, fileDates: scan.datesAdded, fileCreationDates: scan.creationDates)
                 tracks = scan.urls.map { Track.from(url: $0, root: url, dateAdded: datesAdded[$0]) }
-                pendingDownloadCount = scan.pendingDownloadCount
-                state = resolvedState(trackCount: tracks.count, pendingCount: scan.pendingDownloadCount)
-                enrichMetadata()
+                var delay = 3
+                var pending = scan.pending
+                var batch = tracks.filter { !pending.contains($0.url) }
+                while !Task.isCancelled, folderURL == url {
+                    if state == .scanning || pendingDownloadCount != pending.count {
+                        pendingDownloadCount = pending.count
+                        state = resolvedState(trackCount: tracks.count, pendingCount: pending.count)
+                    }
+                    if !batch.isEmpty {
+                        let enriched = await Self.enrichedTracks(for: batch)
+                        guard !Task.isCancelled, folderURL == url else { return }
+                        let updates = Dictionary(uniqueKeysWithValues: enriched.map { ($0.url, $0) })
+                        tracks = tracks.map { updates[$0.url] ?? $0 }
+                    }
+                    guard !pending.isEmpty else { break }
+                    try await Task.sleep(for: .seconds(delay))
+                    let remaining = pending
+                    let completed = await Task.detached(priority: .utility) {
+                        remaining.filter { TrackAvailability.check($0) != .downloading }
+                    }.value
+                    guard !Task.isCancelled, folderURL == url else { return }
+                    delay = completed.isEmpty ? min(60, delay * 2) : 3
+                    pending.subtract(completed)
+                    batch = completed.isEmpty ? [] : tracks.filter { completed.contains($0.url) }
+                }
             } catch is CancellationError {
                 return
             } catch {
                 guard !Task.isCancelled, folderURL == url else { return }
-                updateError("フォルダを読み込めませんでした: \(error.localizedDescription)")
+                updateError(String(localized: "Check the folder location and permissions in Files, then choose it again."))
             }
-        }
-    }
-
-    private func enrichMetadata() {
-        let currentTracks = tracks
-        let currentFolderURL = folderURL
-        Task {
-            let enrichedTracks = await Self.enrichedTracks(for: currentTracks)
-
-            guard folderURL == currentFolderURL else { return }
-            tracks = enrichedTracks
         }
     }
 
     nonisolated private static func enrichedTracks(for tracks: [Track]) async -> [Track] {
         var enriched: [Track] = []
         for track in tracks {
+            guard !Task.isCancelled else { break }
             let metadata = await Track.metadata(for: track.url)
             enriched.append(track.withMetadata(
                 title: metadata.title,
@@ -109,7 +139,7 @@ final class MusicLibrary: ObservableObject {
     nonisolated private static func audioFiles(
         in folder: URL,
         supportedExtensions: Set<String>
-    ) throws -> (urls: [URL], datesAdded: [URL: Date], creationDates: [URL: Date], pendingDownloadCount: Int) {
+    ) throws -> (urls: [URL], datesAdded: [URL: Date], creationDates: [URL: Date], pending: Set<URL>) {
         try Task.checkCancellation()
         guard let enumerator = FileManager.default.enumerator(
             at: folder,
@@ -123,13 +153,13 @@ final class MusicLibrary: ObservableObject {
             ],
             options: [.skipsHiddenFiles]
         ) else {
-            return ([], [:], [:], 0)
+            return ([], [:], [:], [])
         }
 
         var urls: [URL] = []
         var datesAdded: [URL: Date] = [:]
         var creationDates: [URL: Date] = [:]
-        var pendingDownloadCount = 0
+        var pending: Set<URL> = []
         for case let fileURL as URL in enumerator {
             try Task.checkCancellation()
             let resource = try fileURL.resourceValues(forKeys: [
@@ -140,7 +170,7 @@ final class MusicLibrary: ObservableObject {
             guard resource.isRegularFile == true else { continue }
             guard supportedExtensions.contains(fileURL.pathExtension.lowercased()) else { continue }
             if requestDownloadIfNeeded(fileURL, resourceValues: resource) {
-                pendingDownloadCount += 1
+                pending.insert(fileURL)
             }
             let fileDates = TrackFileDates.read(from: fileURL)
             datesAdded[fileURL] = fileDates.preferredAdditionDate
@@ -150,7 +180,7 @@ final class MusicLibrary: ObservableObject {
 
         return (urls.sorted {
             $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
-        }, datesAdded, creationDates, pendingDownloadCount)
+        }, datesAdded, creationDates, pending)
     }
 
     private func saveBookmark(for url: URL) {
@@ -162,14 +192,14 @@ final class MusicLibrary: ObservableObject {
             )
             UserDefaults.standard.set(data, forKey: bookmarkKey)
         } catch {
-            updateError("フォルダ権限を保存できませんでした。")
+            errorMessage = String(localized: "Choose the folder again to let CloudTape reopen it next time.")
         }
     }
 
     nonisolated private static func requestDownloadIfNeeded(_ url: URL, resourceValues values: URLResourceValues) -> Bool {
         do {
             guard values.isUbiquitousItem == true else { return false }
-            guard values.ubiquitousItemDownloadingStatus != .current else { return false }
+            guard values.ubiquitousItemDownloadingStatus == .notDownloaded else { return false }
             try FileManager.default.startDownloadingUbiquitousItem(at: url)
             return true
         } catch {
@@ -188,7 +218,6 @@ final class MusicLibrary: ObservableObject {
     }
 
     private func updateError(_ message: String) {
-        errorMessage = message
         state = .error(message)
     }
 

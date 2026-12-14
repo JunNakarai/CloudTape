@@ -11,14 +11,16 @@ struct TrackRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(track.title)
                     .lineLimit(1)
+                    .fontWeight(isCurrent ? .semibold : .regular)
                     .foregroundStyle(.primary)
-                HStack {
+                HStack(spacing: 4) {
                     Text(track.subtitle)
                         .lineLimit(1)
-                    Spacer()
+                    Spacer(minLength: 0)
                     if let duration = track.duration, duration > 0 {
                         Text(formatTime(duration))
                             .monospacedDigit()
+                            .layoutPriority(1)
                     }
                 }
                 .font(.caption)

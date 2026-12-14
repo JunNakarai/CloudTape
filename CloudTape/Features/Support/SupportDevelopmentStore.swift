@@ -92,7 +92,7 @@ final class SupportDevelopmentStore: ObservableObject {
         statusMessage = nil
         errorMessage = nil
         guard paymentsAllowed() else {
-            errorMessage = "この端末ではApp内課金が許可されていません。スクリーンタイムなどの購入制限を確認してください。"
+            errorMessage = String(localized: "In-app purchases are disabled. Check purchase restrictions in Screen Time.")
             return
         }
 
@@ -115,14 +115,14 @@ final class SupportDevelopmentStore: ObservableObject {
             case .success(let verification):
                 try await completeCoffeeSupportPurchase(verification)
             case .pending:
-                statusMessage = "購入は保留中です。完了すると App Store から通知されます。"
+                statusMessage = String(localized: "Purchase pending. The App Store will notify you when it’s complete.")
             case .userCancelled:
-                statusMessage = "購入はキャンセルされました。"
+                statusMessage = String(localized: "Purchase canceled.")
             @unknown default:
-                errorMessage = "購入を完了できませんでした。時間をおいてもう一度お試しください。"
+                errorMessage = String(localized: "Couldn’t complete the purchase. Please try again later.")
             }
         } catch StoreKitError.userCancelled {
-            statusMessage = "購入はキャンセルされました。"
+            statusMessage = String(localized: "Purchase canceled.")
         } catch {
             errorMessage = Self.purchaseFailureMessage(error)
         }
@@ -143,7 +143,7 @@ final class SupportDevelopmentStore: ObservableObject {
         await transaction.finish()
         statusMessage = nil
         errorMessage = nil
-        message = "ありがとうございます"
+        message = String(localized: "Thank you!")
     }
 
     private func verified<T>(_ result: VerificationResult<T>) throws -> T {
@@ -156,19 +156,19 @@ final class SupportDevelopmentStore: ObservableObject {
     }
 
     private static var productUnavailableMessage: String {
-        "現在、応援アイテムを利用できません。時間をおいて、もう一度読み込んでください。"
+        String(localized: "Support is currently unavailable. Please try again later.")
     }
 
     private static func productLoadFailureMessage(_ error: Error) -> String {
-        "応援アイテムを取得できませんでした: \(error.localizedDescription)"
+        String(localized: "Couldn’t load the support item: \(error.localizedDescription)")
     }
 
     private static func purchaseFailureMessage(_ error: Error) -> String {
-        "購入を完了できませんでした: \(error.localizedDescription)"
+        String(localized: "Couldn’t complete the purchase: \(error.localizedDescription)")
     }
 
     private static func transactionVerificationFailureMessage(_ error: Error) -> String {
-        "購入を確認できませんでした: \(error.localizedDescription)"
+        String(localized: "Couldn’t verify the purchase: \(error.localizedDescription)")
     }
 }
 
@@ -178,7 +178,7 @@ private enum StoreError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unverifiedTransaction:
-            "App Store の取引を検証できませんでした。"
+            String(localized: "Couldn’t verify the App Store transaction.")
         }
     }
 }

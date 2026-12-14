@@ -9,9 +9,9 @@ enum LibrarySortOrder: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .filename: return "ファイル名順"
-        case .newestAdded: return "追加日時（新しい順）"
-        case .oldestAdded: return "追加日時（古い順）"
+        case .filename: return String(localized: "Filename")
+        case .newestAdded: return String(localized: "Newest First")
+        case .oldestAdded: return String(localized: "Oldest First")
         }
     }
 

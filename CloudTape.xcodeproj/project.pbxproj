@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		15A2A88CB297EDE2F2B75B2D /* SupportDevelopmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 708A91F735362D5AF18076BC /* SupportDevelopmentView.swift */; };
+		19CBABEA38848B4542B4DF92 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 7412A62243CBBB4DE0EDFCE2 /* Localizable.xcstrings */; };
 		2DC0E0EB1D23C9910E69C552 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 645744C5F3C6D456B1808591 /* SettingsView.swift */; };
 		31F34645D0B4891C7E6FE83F /* TrackDateAddedStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 177C34DC90C3F717848A65DD /* TrackDateAddedStoreTests.swift */; };
 		4129FBB9BB33D528A0404B08 /* AudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBB8B0A3E3167BC078572065 /* AudioPlayer.swift */; };
@@ -76,6 +77,7 @@
 		6997FD15E864B9BC2CE88B5E /* MusicLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicLibrary.swift; sourceTree = "<group>"; };
 		708A91F735362D5AF18076BC /* SupportDevelopmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportDevelopmentView.swift; sourceTree = "<group>"; };
 		73DE94143A2D0CD9B57270C5 /* FavoritesStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStoreTests.swift; sourceTree = "<group>"; };
+		7412A62243CBBB4DE0EDFCE2 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		988ED170F255587CA43FDD02 /* CloudTapeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CloudTapeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9950DE8143B99F0762C2FD98 /* PlaybackQueueBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackQueueBuilderTests.swift; sourceTree = "<group>"; };
 		9F3CCCBB9AD308B6F89E6DFE /* TrackFileDates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackFileDates.swift; sourceTree = "<group>"; };
@@ -250,6 +252,7 @@
 			isa = PBXGroup;
 			children = (
 				4212D27CC983C511E82DC972 /* CloudTape-Demo-Audio.m4a */,
+				7412A62243CBBB4DE0EDFCE2 /* Localizable.xcstrings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -323,6 +326,7 @@
 			knownRegions = (
 				Base,
 				en,
+				ja,
 			);
 			mainGroup = D6E5F7468CA71684726A395F;
 			minimizedProjectReferenceProxies = 1;
@@ -344,6 +348,7 @@
 			files = (
 				B4ECE150568FFFDF8AD70C42 /* Assets.xcassets in Resources */,
 				DDA67987906A512C93A8CA3F /* CloudTape-Demo-Audio.m4a in Resources */,
+				19CBABEA38848B4542B4DF92 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

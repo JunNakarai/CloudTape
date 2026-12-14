@@ -2,11 +2,13 @@ import SwiftUI
 import UIKit
 
 struct PlayerBar: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var player: AudioPlayer
     let isExpanded: Bool
     let expansionProgress: CGFloat
     let maximumExpandedHeight: CGFloat
     let toggleExpanded: () -> Void
+    @Namespace private var artworkTransition
     @State private var collapsedSwipeOffset: CGFloat = 0
 
     var body: some View {
@@ -21,57 +23,15 @@ struct PlayerBar: View {
                 collapsedContent
             }
         }
-        .tint(.white)
+        .tint(.primary)
         .padding(.horizontal, 16)
         .padding(.top, isExpanded ? 9 : 10)
         .padding(.bottom, isExpanded ? 22 : 12)
         .frame(maxWidth: .infinity)
         .frame(height: isExpanded ? min(maximumExpandedHeight, 620) : nil)
-        .background {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .environment(\.colorScheme, .dark)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0.12 + 0.04 * expansionProgress),
-                                    Color.black.opacity(0.24 + 0.06 * expansionProgress),
-                                    Color.black.opacity(0.46 + 0.12 * expansionProgress)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8)
-        }
-        .overlay(alignment: .top) {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.28),
-                            Color.white.opacity(0.06),
-                            Color.clear
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .frame(height: 30)
-                .blendMode(.screen)
-                .allowsHitTesting(false)
-        }
-        .shadow(color: .black.opacity(0.30), radius: 24, x: 0, y: 14)
-        .shadow(color: .black.opacity(0.16), radius: 4, x: 0, y: 2)
+        .playerSurface(cornerRadius: 32 + 4 * expansionProgress)
         .accessibilityElement(children: .contain)
-        .accessibilityHint("上下にドラッグしてプレイヤーを開閉できます")
+        .accessibilityHint(String(localized: "Swipe up to expand or down to collapse the player."))
     }
 
     private var sliderUpperBound: TimeInterval {
@@ -81,38 +41,53 @@ struct PlayerBar: View {
 
     private var dragHandle: some View {
         Capsule()
-            .fill(Color.white.opacity(0.32))
+            .fill(Color.secondary.opacity(0.5))
             .frame(width: 38, height: 4)
-            .padding(.bottom, isExpanded ? 4 : 0)
+            .frame(width: 76, height: 44)
             .contentShape(Rectangle())
             .onTapGesture(perform: toggleExpanded)
+            .padding(.vertical, -18)
             .accessibilityHidden(true)
+    }
+
+    private func playerArtwork(_ track: Track, size: CGFloat) -> some View {
+        // Match the resizable artwork before applying the destination frame.
+        ArtworkThumbnail(track: track, isCurrent: player.isPlaying, size: nil, contentMode: .fit)
+            .matchedGeometryEffect(id: "cover", in: artworkTransition)
+            .frame(width: isExpanded ? nil : size, height: size)
     }
 
     private var collapsedContent: some View {
         HStack(spacing: 12) {
             if let currentTrack = player.currentTrack {
-                ArtworkThumbnail(track: currentTrack, isCurrent: player.isPlaying, size: 42)
+                playerArtwork(currentTrack, size: 42)
             }
 
             VStack(alignment: .leading, spacing: 7) {
-                Text(player.currentTrack?.title ?? "未再生")
+                Text(player.currentTrack?.title ?? String(localized: "Not Playing"))
                     .font(.headline)
                     .lineLimit(1)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
 
-                HStack(spacing: 7) {
-                    Text(formatTime(player.currentTime))
-                        .frame(width: 34, alignment: .leading)
-
-                    collapsedProgressBar
-
-                    Text(formatTime(player.duration))
-                        .frame(width: 34, alignment: .trailing)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 7) {
+                        Text(formatTime(player.currentTime)).fixedSize()
+                        collapsedProgressBar.frame(minWidth: 24)
+                        Text(formatTime(player.duration)).fixedSize()
+                    }
+                    HStack {
+                        Text(formatTime(player.currentTime)).fixedSize()
+                        collapsedProgressBar
+                    }
                 }
-                .font(.caption2)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Playback Position")
+                .accessibilityValue("\(formatTime(player.currentTime)) / \(formatTime(player.duration))")
+                .font(.caption.weight(.medium))
                 .monospacedDigit()
-                .foregroundStyle(.white.opacity(0.76))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .minimumScaleFactor(0.75)
+                .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -123,44 +98,68 @@ struct PlayerBar: View {
             }
             .buttonStyle(.plain)
             .disabled(player.currentTrack == nil)
-            .accessibilityLabel(player.isPlaying ? "一時停止" : "再生")
+            .accessibilityLabel(player.isPlaying ? String(localized: "Pause") : String(localized: "Play"))
         }
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .offset(x: collapsedSwipeOffset)
         .gesture(collapsedSwipeGesture)
         .onTapGesture(perform: toggleExpanded)
-        .animation(.interactiveSpring(response: 0.24, dampingFraction: 0.82), value: collapsedSwipeOffset)
+        .animation(reduceMotion ? nil : .interactiveSpring(response: 0.24, dampingFraction: 0.82), value: collapsedSwipeOffset)
     }
 
     private var expandedContent: some View {
-        VStack(spacing: 22) {
+        VStack(spacing: maximumExpandedHeight < 520 ? 10 : 22) {
             Spacer(minLength: 0)
 
-            if let currentTrack = player.currentTrack {
-                ArtworkThumbnail(track: currentTrack, isCurrent: player.isPlaying, size: 230)
-                    .shadow(color: .black.opacity(0.28), radius: 20, x: 0, y: 12)
+            // Reserve the full height of the controls before choosing the artwork size.
+            ViewThatFits(in: .vertical) {
+                trackDetails(artworkSize: 230)
+                trackDetails(artworkSize: 112)
+                trackDetails(artworkSize: nil)
             }
-
-            VStack(spacing: 6) {
-                Text(player.currentTrack?.title ?? "未再生")
-                    .font(.title3.weight(.semibold))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.white)
-
-                Text(player.currentTrack?.subtitle ?? "曲を選択してください")
-                    .font(.subheadline)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.white.opacity(0.68))
-            }
-            .frame(maxWidth: .infinity)
 
             progressSlider
+                .fixedSize(horizontal: false, vertical: true)
 
             expandedTransportControls
+                .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
+        }
+    }
+
+    private func trackDetails(artworkSize: CGFloat?) -> some View {
+        VStack(spacing: 18) {
+            if let artworkSize, let currentTrack = player.currentTrack {
+                playerArtwork(currentTrack, size: artworkSize)
+            }
+
+            let lines = artworkSize == nil ? 1 : 2
+            // Measure a stable Dynamic Type slot, then center the actual lines together.
+            trackLabels(title: "Ag", subtitle: "Ag")
+                .lineLimit(lines, reservesSpace: true)
+                .hidden()
+                .frame(maxWidth: .infinity)
+                .overlay {
+                    trackLabels(
+                        title: player.currentTrack?.title ?? String(localized: "Not Playing"),
+                        subtitle: player.currentTrack?.subtitle ?? String(localized: "Choose a track")
+                    )
+                    .lineLimit(lines)
+                    .multilineTextAlignment(.center)
+                }
+        }
+    }
+
+    private func trackLabels(title: String, subtitle: String) -> some View {
+        VStack(spacing: 6) {
+            Text(title)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.primary)
+
+            Text(subtitle)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -175,14 +174,18 @@ struct PlayerBar: View {
                         ),
                         in: 0...sliderUpperBound
                     )
+                    .accessibilityLabel("Playback Position")
+                    .accessibilityValue("\(formatTime(player.currentTime)) / \(formatTime(player.duration))")
                     HStack {
                         Text(formatTime(player.currentTime))
                         Spacer()
                         Text(formatTime(player.duration))
                     }
-                    .font(.caption2)
+                    .font(.caption.weight(.medium))
                     .monospacedDigit()
-                    .foregroundStyle(.white.opacity(0.72))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                    .foregroundStyle(.secondary)
                 }
             }
         }
@@ -192,10 +195,10 @@ struct PlayerBar: View {
         GeometryReader { proxy in
             let progress = collapsedProgress
             Capsule()
-                .fill(Color.white.opacity(0.22))
+                .fill(Color.secondary.opacity(0.25))
                 .overlay(alignment: .leading) {
                     Capsule()
-                        .fill(Color.white.opacity(0.86))
+                        .fill(Color.primary)
                         .frame(width: proxy.size.width * progress)
                 }
         }
@@ -212,12 +215,12 @@ struct PlayerBar: View {
         DragGesture(minimumDistance: 18)
             .onChanged { value in
                 guard player.currentTrack != nil else { return }
-                guard isMostlyHorizontal(value) else { return }
+                guard !reduceMotion, isMostlyHorizontal(value) else { return }
                 collapsedSwipeOffset = max(min(value.translation.width * 0.18, 18), -18)
             }
             .onEnded { value in
                 defer {
-                    withAnimation(.spring(response: 0.26, dampingFraction: 0.84)) {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.84)) {
                         collapsedSwipeOffset = 0
                     }
                 }
@@ -249,13 +252,20 @@ struct PlayerBar: View {
         } label: {
             Image(systemName: "shuffle")
                 .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(player.mode == .shuffled ? Color.accentColor : Color.white.opacity(0.74))
-                .frame(width: 40, height: 40)
+                .foregroundStyle(player.mode == .shuffled ? Color.accentColor : Color.primary)
+                .background {
+                    if player.mode == .shuffled {
+                        Capsule().fill(Color.accentColor.opacity(0.15)).frame(width: 44, height: 36)
+                    }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(player.currentTrack == nil)
-        .accessibilityLabel("シャッフル再生を切り替え")
-        .accessibilityValue(player.mode == .shuffled ? "オン" : "オフ")
+        .sensoryFeedback(.selection, trigger: player.mode)
+        .accessibilityLabel(String(localized: "Toggle Shuffle"))
+        .accessibilityValue(player.mode == .shuffled ? String(localized: "On") : String(localized: "Off"))
     }
 
     private func toggleShuffleMode() {
@@ -263,43 +273,48 @@ struct PlayerBar: View {
     }
 
     private var expandedTransportControls: some View {
-        ZStack {
-            transportControls(playButtonSize: 58, spacing: 36)
-                .frame(maxWidth: .infinity, alignment: .center)
+        HStack(spacing: 0) {
+            // Balance the shuffle button so play stays centered even on narrow devices.
+            Color.clear.frame(width: 44, height: 44)
+            Spacer(minLength: 0)
 
-            HStack {
-                Spacer()
-                shuffleButton
-            }
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func transportControls(playButtonSize: CGFloat, spacing: CGFloat) -> some View {
-        HStack(spacing: spacing) {
             Button {
                 player.previous()
             } label: {
                 Image(systemName: "backward.fill")
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
+            .accessibilityLabel("Previous Track")
             .disabled(player.currentTrack == nil)
 
+            Spacer(minLength: 0)
             Button {
                 player.togglePlayPause()
             } label: {
-                PlayerPlayPauseButton(isPlaying: player.isPlaying, size: playButtonSize)
+                PlayerPlayPauseButton(isPlaying: player.isPlaying, size: 58)
             }
+            .accessibilityLabel(player.isPlaying ? String(localized: "Pause") : String(localized: "Play"))
             .disabled(player.currentTrack == nil)
 
+            Spacer(minLength: 0)
             Button {
                 player.next()
             } label: {
                 Image(systemName: "forward.fill")
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
+            .accessibilityLabel("Next Track")
             .disabled(player.currentTrack == nil)
+
+            Spacer(minLength: 0)
+            shuffleButton
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.white)
+        .foregroundStyle(.primary)
     }
 }
 
@@ -314,14 +329,23 @@ private struct PlayerPlayPauseButton: View {
     var body: some View {
         Image(systemName: isPlaying ? "pause.fill" : "play.fill")
             .font(.system(size: iconSize, weight: .bold))
-            .foregroundStyle(Color.black.opacity(0.86))
+            .foregroundStyle(.primary)
+            .contentTransition(.symbolEffect(.replace))
             .frame(width: size, height: size)
-            .background {
-                Circle()
-                    .fill(Color.white.opacity(0.96))
-                    .shadow(color: .black.opacity(0.24), radius: 8, x: 0, y: 4)
-            }
+            .background(.primary.opacity(0.10), in: Circle())
             .contentShape(Circle())
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func playerSurface(cornerRadius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        if #available(iOS 26, *) {
+            glassEffect(.regular, in: shape)
+        } else {
+            background(.regularMaterial, in: shape)
+        }
     }
 }
 
