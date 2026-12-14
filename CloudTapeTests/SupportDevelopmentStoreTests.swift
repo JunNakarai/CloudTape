@@ -26,6 +26,7 @@ final class SupportDevelopmentStoreTests: XCTestCase {
         let transaction = try await session.buyProduct(identifier: SupportDevelopmentStore.coffeeSmallProductID, options: [])
         XCTAssertEqual(transaction.productID, SupportDevelopmentStore.coffeeSmallProductID)
         XCTAssertEqual(transaction.environment, .xcode)
+        await transaction.finish()
         let products = try await Product.products(for: SupportDevelopmentStore.productIDs)
         XCTAssertEqual(products.count, 1)
     }
@@ -181,10 +182,20 @@ final class SupportDevelopmentStoreTests: XCTestCase {
     }
 
     private func assertNoUnfinishedSupportTransaction() async {
-        for await verification in Transaction.unfinished {
-            if case .verified(let transaction) = verification {
-                XCTAssertNotEqual(transaction.productID, SupportDevelopmentStore.coffeeSmallProductID)
+        // StoreKit can publish the updated unfinished sequence after finish() returns.
+        let deadline = ContinuousClock.now + .seconds(3)
+        repeat {
+            var pending = false
+            for await verification in Transaction.unfinished {
+                if case .verified(let transaction) = verification,
+                   transaction.productID == SupportDevelopmentStore.coffeeSmallProductID {
+                    pending = true
+                    break
+                }
             }
-        }
+            if !pending { return }
+            try? await Task.sleep(for: .milliseconds(100))
+        } while ContinuousClock.now < deadline
+        XCTFail("A verified support transaction remained unfinished")
     }
 }
