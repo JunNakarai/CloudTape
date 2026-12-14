@@ -6,7 +6,9 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     timeout-minutes: 30
 
     steps:
@@ -32,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           RUNTIME_ID="$(xcrun simctl list runtimes available |
-            awk '/iOS/ { runtime=$NF } END { if (runtime != "") print runtime }')"
+            awk '/^iOS 26[.]2 / { runtime=$NF } END { if (runtime != "") print runtime }')"
           DEVICE_TYPE_ID="$(xcrun simctl list devicetypes |
             awk -F'[()]' '
               /iPhone/ { fallback=$2 }
